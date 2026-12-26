@@ -25,10 +25,11 @@ export function MagneticLink({
       className={className}
       style={{ x, y }}
       onPointerMove={(event) => {
-        if (reduced || event.pointerType !== "mouse") return;
+        if (event.pointerType !== "mouse") return;
+        const strength = reduced ? 0.5 : 1;
         const rect = event.currentTarget.getBoundingClientRect();
-        x.set((event.clientX - rect.left - rect.width / 2) * 0.065);
-        y.set((event.clientY - rect.top - rect.height / 2) * 0.16);
+        x.set((event.clientX - rect.left - rect.width / 2) * 0.065 * strength);
+        y.set((event.clientY - rect.top - rect.height / 2) * 0.16 * strength);
       }}
       onPointerLeave={reset}
       onPointerCancel={reset}

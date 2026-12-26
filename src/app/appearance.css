@@ -261,13 +261,15 @@ html.dark {
     display: none;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
+@media (min-width: 721px), (prefers-reduced-motion: no-preference) {
   .rolling span {
     transition: transform 0.43s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .rolling:is(:hover, :focus-visible) span {
     transform: translateY(-100%);
   }
+}
+@media (prefers-reduced-motion: no-preference) {
   .sample button {
     animation: appear 0.38s ease-out backwards;
   }
@@ -292,13 +294,15 @@ html.dark {
     transition-duration: 0.3s;
   }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) {
   .actions a:hover,
   .login:hover,
   .theme-toggle:hover {
     transform: none;
     rotate: none;
   }
+}
+@media (prefers-reduced-motion: reduce) {
   .reveal-line > span,
   .reveal-item {
     transform: none !important;

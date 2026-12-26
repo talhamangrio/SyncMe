@@ -491,7 +491,7 @@ button {
 .blossoms {
   display: none;
 }
-@media (prefers-reduced-motion: no-preference) {
+@media (min-width: 721px), (prefers-reduced-motion: no-preference) {
   .sky :is(.school, h1 > span, em, .intro, .actions) {
     animation: sky-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
@@ -640,7 +640,7 @@ button {
   @keyframes sky-rise {
     from {
       opacity: 0;
-      translate: 0 24px;
+      translate: 0 var(--rise, 24px);
     }
   }
   @keyframes trail {
@@ -674,10 +674,10 @@ button {
   }
   @keyframes drift {
     from {
-      transform: translateX(-3vw) rotate(-35deg) rotateY(25deg);
+      transform: translateX(calc(-1 * var(--sway, 3vw))) rotate(-35deg) rotateY(25deg);
     }
     to {
-      transform: translateX(3vw) rotate(140deg) rotateY(215deg);
+      transform: translateX(var(--sway, 3vw)) rotate(140deg) rotateY(215deg);
     }
   }
 }
@@ -713,7 +713,7 @@ button {
     font-size: 20px;
   }
 }
-@media (min-width: 721px) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 721px) {
   .blossoms i {
     width: clamp(15px, 1.45vw, 24px);
     background: linear-gradient(150deg, #fff1f4, #ed659e 85%);
@@ -728,22 +728,37 @@ button {
     animation-duration: 0.78s;
   }
 }
+/* Keep the laptop scene active with shorter, local movement in reduced mode. */
 @media (min-width: 721px) and (prefers-reduced-motion: reduce) {
-  .sky h1,
-  .intro,
-  .actions {
-    animation: gentle-reveal 0.68s ease-out;
+  .campus {
+    --rise: 8px;
+    --sway: 12px;
   }
-  .spark,
-  .plane-trail {
-    animation: gentle-reveal 2.5s ease-in-out infinite alternate;
+  .campus .blossoms i {
+    top: 16%;
+    animation-name: flutter, drift;
+    animation-duration: 5s, 3.5s;
   }
-  @keyframes gentle-reveal {
-    from {
-      opacity: 0.55;
+  .campus .blossoms i:nth-child(2n) {
+    top: 60%;
+  }
+  .campus .blossoms i:nth-child(3n) {
+    top: 35%;
+  }
+  .campus .blossoms i:nth-child(5n) {
+    top: 82%;
+  }
+  @keyframes flutter {
+    0%, 100% {
+      opacity: 0;
+      translate: 0 -28px;
     }
-    to {
-      opacity: 1;
+    25%, 75% {
+      opacity: 0.9;
+    }
+    99% {
+      opacity: 0;
+      translate: 0 28px;
     }
   }
 }
@@ -886,7 +901,7 @@ button {
     right: -2px;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
+@media (min-width: 721px), (prefers-reduced-motion: no-preference) {
   .breeze::before {
     animation: sky-light 10s ease-in-out infinite alternate;
   }
@@ -926,7 +941,7 @@ button {
     }
   }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) {
   .breeze::before,
   .breeze::after {
     animation: light-pulse 6s ease-in-out infinite alternate;
@@ -1049,7 +1064,7 @@ button {
   background: #dfbaff;
   border-radius: inherit;
 }
-@media (prefers-reduced-motion: no-preference) {
+@media (min-width: 721px), (prefers-reduced-motion: no-preference) {
   .steps-track i {
     transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
   }
