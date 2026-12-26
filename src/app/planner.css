@@ -345,34 +345,101 @@ section[aria-label="Get started"] {
     font-size: 13px;
   }
 }
-/* Keep the cupola just below the buttons, even on a short laptop screen. */
+/* Keep the full lower edge of the artwork in view. The cupola starts
+   489px above the bottom of the 1860px-wide illustration. */
 @media (min-width: 721px) {
   .mast {
-    height: clamp(66px, 9.5svh, 94px);
+    height: clamp(60px, 9svh, 94px);
   }
   .campus {
-    --art-height: max(45.5vw, 435px);
-    --campus-space: min(calc(var(--art-height) * 0.58 + 14px), 48svh);
-    padding: clamp(80px, 11.8svh, 162px) 0 var(--campus-space);
+    --art-height: max(45.484vw, 435px);
+    min-height: min(100svh, max(720px, 70vw));
+    padding: clamp(68px, 10svh, 162px) 0 calc(var(--art-height) * 0.58 + 10px);
   }
   .campus::before {
     height: var(--art-height);
-    bottom: calc(var(--campus-space) - var(--art-height) * 0.58 - 14px);
+    bottom: 0;
+    background-size: auto 100%;
   }
   .sky h1 {
-    font-size: clamp(58px, min(7vw, 9.65svh), 114px);
-    margin-top: clamp(9px, 1.7svh, 23px);
+    font-size: clamp(52px, min(7vw, 8.85svh), 114px);
+    margin-top: clamp(8px, 1.4svh, 23px);
   }
   .intro {
-    margin-top: clamp(10px, 1.8svh, 24px);
-    font-size: clamp(16px, min(1.35vw, 2.2svh), 22px);
-    line-height: 1.48;
+    margin-top: clamp(9px, 1.5svh, 24px);
+    font-size: clamp(16px, min(1.35vw, 2.1svh), 22px);
+    line-height: 1.42;
   }
   .actions {
-    margin-top: clamp(14px, 2.5svh, 30px);
+    margin-top: clamp(12px, 2.1svh, 30px);
   }
   .actions a {
-    min-height: clamp(46px, 6.6svh, 56px);
+    min-height: clamp(44px, 6.3svh, 56px);
+  }
+}
+/* Wide browser windows have less vertical room after browser chrome. */
+@media (min-width: 721px) and (min-aspect-ratio: 37/20) {
+  .campus {
+    padding-top: clamp(60px, 10.5svh, 110px);
+  }
+  .sky h1 {
+    font-size: min(6vw, 10svh);
+    line-height: 1.1;
+  }
+  .sky h1 br {
+    display: none;
+  }
+  .sky h1 em {
+    margin-left: 0.17em;
+  }
+  .spark {
+    width: 6%;
+    left: -10%;
+    top: 12%;
+  }
+  .flight {
+    width: 14%;
+    right: -17%;
+    top: 0;
+  }
+  .intro {
+    max-width: 39em;
+  }
+}
+@media (min-width: 721px) and (min-aspect-ratio: 2/1) {
+  .mast {
+    height: clamp(54px, 10.5svh, 84px);
+  }
+  .login {
+    padding: 8px 18px;
+  }
+  .school {
+    display: none;
+  }
+  .sky h1 {
+    margin-top: 0;
+  }
+  .intro {
+    font-size: clamp(14px, 2.55svh, 18px);
+    max-width: 41em;
+    margin-top: 1svh;
+  }
+  .actions {
+    margin-top: 2.5svh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10vw;
+  }
+  .actions a {
+    width: fit-content;
+    padding: 0 20px;
+    font-size: 14px;
+  }
+  .actions a:first-child {
+    justify-self: end;
+  }
+  .campus {
+    padding-bottom: calc(var(--art-height) * 0.58 - 48px);
   }
 }
 .blossoms {
@@ -407,7 +474,7 @@ section[aria-label="Get started"] {
   }
   .paper {
     transform-origin: 75% 30%;
-    animation: float-paper 3.6s ease-in-out infinite;
+    animation: float-paper 2.8s ease-in-out infinite;
   }
   .spark {
     animation: shimmer 3.2s ease-in-out infinite;
@@ -605,5 +672,39 @@ section[aria-label="Get started"] {
   }
   .planner > header a {
     font-size: 20px;
+  }
+}
+@media (min-width: 721px) and (prefers-reduced-motion: no-preference) {
+  .blossoms i {
+    width: clamp(15px, 1.45vw, 24px);
+    background: linear-gradient(150deg, #fff1f4, #ed659e 85%);
+  }
+  .blossoms i:nth-child(2n) {
+    animation-duration: 7.8s, 2.7s;
+  }
+  .sky .spark {
+    animation-duration: 2.4s;
+  }
+  .flight > path {
+    animation-duration: 0.78s;
+  }
+}
+@media (min-width: 721px) and (prefers-reduced-motion: reduce) {
+  .sky h1,
+  .intro,
+  .actions {
+    animation: gentle-reveal 0.68s ease-out;
+  }
+  .spark,
+  .flight > path {
+    animation: gentle-reveal 2.5s ease-in-out infinite alternate;
+  }
+  @keyframes gentle-reveal {
+    from {
+      opacity: 0.55;
+    }
+    to {
+      opacity: 1;
+    }
   }
 }

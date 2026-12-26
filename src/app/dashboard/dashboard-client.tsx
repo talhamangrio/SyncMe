@@ -211,12 +211,14 @@ function TaskRowSkeleton() {
 
 /** One task row in the date groups: entrance, completing fade, layout close-up. */
 function TaskRow({
+  mobile,
   task,
   index,
   completing,
   onOpen,
   onToggleDone,
 }: {
+  mobile: boolean;
   task: SyncTask;
   index: number;
   completing: boolean;
@@ -236,7 +238,7 @@ function TaskRow({
       }}
       className="list-none" data-completing={completing}
     >
-      <TaskCard task={task} onOpen={onOpen} onToggleDone={onToggleDone} done={completing} showUrgency />
+      <TaskCard mobile={mobile} task={task} onOpen={onOpen} onToggleDone={onToggleDone} done={completing} showUrgency />
     </motion.li>
   );
 }
@@ -860,6 +862,7 @@ export function DashboardClient({ user, isDemo }: { user: SyncMeUser; isDemo: bo
   const renderDayItems = (day: string | null, items: SyncTask[]): React.ReactNode => {
     const rows = items.map((t, j) => (
       <TaskRow
+        mobile={isMobile}
         key={`${range}-${filter}-${t.id}`}
         task={t}
         index={j}
@@ -1059,7 +1062,7 @@ export function DashboardClient({ user, isDemo }: { user: SyncMeUser; isDemo: bo
                 <ul className="mt-3 space-y-2">{renderDayItems(todayKey, todayTasks)}</ul>
               </section>
             ) : !range && filteredTasks.length > 0 ? (
-              <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-white px-4 py-3">
+              <div className="next-date flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-white px-4 py-3">
                 <CheckCircle className="h-4 w-4 shrink-0 text-cat-medical" aria-hidden="true" />
                 <p className="body-6 text-ink-3">
                   <span className="font-semibold text-ink">Nothing due today.</span>
@@ -1102,7 +1105,7 @@ export function DashboardClient({ user, isDemo }: { user: SyncMeUser; isDemo: bo
                 <div className="space-y-8">
                   {dateGroups.map((group) => (
                     <div key={group.key}>
-                      <div className="sticky top-[72px] z-20 -mx-4 mb-2 flex items-center justify-between gap-2 border-b border-border bg-page/85 px-4 pb-1.5 backdrop-blur-sm sm:-mx-6 sm:px-6">
+                      <div className="date-label sticky top-[72px] z-20 -mx-4 mb-2 flex items-center justify-between gap-2 border-b border-border bg-page/85 px-4 pb-1.5 backdrop-blur-sm sm:-mx-6 sm:px-6">
                         <h3 className="text-xs font-semibold tracking-wider text-ink-3">{group.label}</h3>
                         <span className="rounded-full bg-alt px-2 py-0.5 text-xs leading-4 text-ink-3">
                           {group.items.length}
@@ -1160,6 +1163,7 @@ export function DashboardClient({ user, isDemo }: { user: SyncMeUser; isDemo: bo
                         className="list-none"
                       >
                         <DoneTaskRow
+                          mobile={isMobile}
                           task={entry.task}
                           doneAtLabel={entry.at ? `Done ${format(Date.parse(entry.at), "EEE d MMM")}` : null}
                           onRestore={(task) => restoreTask(task, entry.origin)}

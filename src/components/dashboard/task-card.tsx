@@ -39,7 +39,87 @@ export function formatTaskDue(dueDate: string): string {
   return format(parsed, "EEE d MMM, HH:mm");
 }
 
+interface MobileTaskProps {
+  task: SyncTask;
+  onOpen?: (task: SyncTask) => void;
+  onAction?: (task: SyncTask) => void;
+  completed?: boolean;
+  completing?: boolean;
+  doneAtLabel?: string | null;
+  urgency?: React.ReactNode;
+}
+
+function MobileTask({
+  task,
+  onOpen,
+  onAction,
+  completed,
+  completing,
+  doneAtLabel,
+  urgency,
+}: MobileTaskProps) {
+  const Icon = CATEGORY_ICONS[task.category];
+  const source = displayCategoryLabel(task.category);
+  return (
+    <article
+      className="phone-task"
+      data-source={source}
+      data-completed={completed}
+    >
+      <div className="phone-task-meta">
+        <span className="phone-source">
+          <Icon weight="duotone" size={18} aria-hidden="true" />
+          {source}
+        </span>
+        <span className="phone-date" suppressHydrationWarning>
+          <Clock size={15} aria-hidden="true" />
+          {doneAtLabel ?? formatTaskDue(task.dueDate)}
+        </span>
+      </div>
+      <h3>{task.title}</h3>
+      <p>{task.actionSummary}</p>
+      {urgency && <div className="phone-urgency">{urgency}</div>}
+      <footer>
+        {onAction && (
+          <button
+            className="phone-complete"
+            type="button"
+            aria-label={
+              completed
+                ? `Restore "${task.title}" to schedule`
+                : `Mark "${task.title}" as done`
+            }
+            onClick={() => onAction(task)}
+          >
+            {completed ? (
+              <CheckCircle weight="fill" size={20} aria-hidden="true" />
+            ) : (
+              <span className="phone-check">
+                {completing && (
+                  <Check size={14} weight="bold" aria-hidden="true" />
+                )}
+              </span>
+            )}
+            {completed ? "Restore" : completing ? "Done" : "Mark done"}
+          </button>
+        )}
+        {onOpen && (
+          <button
+            type="button"
+            className="phone-details"
+            aria-label={`Open source for ${task.title}`}
+            onClick={() => onOpen(task)}
+          >
+            Details <CaretRight size={14} weight="bold" aria-hidden="true" />
+          </button>
+        )}
+      </footer>
+    </article>
+  );
+}
+
 export interface TaskCardProps {
+  mobile?: boolean;
   task: SyncTask;
   /** Opens the source drawer. Omitted for static previews. */
   onOpen?: (task: SyncTask) => void;
@@ -52,7 +132,14 @@ export interface TaskCardProps {
 }
 
 /** On wider screens, keep source and deadline together below the task. */
-export function TaskCard({ task, onOpen, onToggleDone, done = false, showUrgency = false }: TaskCardProps) {
+export function TaskCard({
+  task,
+  mobile,
+  onOpen,
+  onToggleDone,
+  done = false,
+  showUrgency = false,
+}: TaskCardProps) {
   const cat = CATEGORY_UI[task.category];
   const CatIcon = CATEGORY_ICONS[task.category];
   const catLabel = displayCategoryLabel(task.category);
@@ -61,7 +148,8 @@ export function TaskCard({ task, onOpen, onToggleDone, done = false, showUrgency
   const dueMs = normalized === "unknown" ? Number.NaN : Date.parse(normalized);
   const dueInMs = dueMs - Date.now();
   const overdue = !Number.isNaN(dueInMs) && dueInMs <= 0;
-  const urgent = !Number.isNaN(dueInMs) && dueInMs > 0 && dueInMs < 24 * 3_600_000;
+  const urgent =
+    !Number.isNaN(dueInMs) && dueInMs > 0 && dueInMs < 24 * 3_600_000;
   const hoursLeft = Math.max(1, Math.round(dueInMs / 3_600_000));
 
   const interactive = Boolean(onOpen);
@@ -80,18 +168,33 @@ export function TaskCard({ task, onOpen, onToggleDone, done = false, showUrgency
   );
 
   /** Urgent countdown pill — only when due within 24 hours (or overdue). */
-  const urgencyChip = showUrgency && (overdue || urgent) ? (
-    <span
-      suppressHydrationWarning
-      className={cn(
-        "caption-3 inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1",
-        URGENCY_PILL,
-      )}
-    >
-      <WarningCircle className="h-3 w-3" aria-hidden="true" />
-      {overdue ? "Overdue" : `Due in ${hoursLeft} hour${hoursLeft === 1 ? "" : "s"}`}
-    </span>
-  ) : null;
+  const urgencyChip =
+    showUrgency && (overdue || urgent) ? (
+      <span
+        suppressHydrationWarning
+        className={cn(
+          "caption-3 inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1",
+          URGENCY_PILL,
+        )}
+      >
+        <WarningCircle className="h-3 w-3" aria-hidden="true" />
+        {overdue
+          ? "Overdue"
+          : `Due in ${hoursLeft} hour${hoursLeft === 1 ? "" : "s"}`}
+      </span>
+    ) : null;
+
+  if (mobile) {
+    return (
+      <MobileTask
+        task={task}
+        onOpen={onOpen}
+        onAction={onToggleDone}
+        completing={done}
+        urgency={urgencyChip}
+      />
+    );
+  }
 
   return (
     <div
@@ -101,7 +204,10 @@ export function TaskCard({ task, onOpen, onToggleDone, done = false, showUrgency
       onKeyDown={
         onOpen
           ? (e) => {
-              if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+              if (
+                e.target === e.currentTarget &&
+                (e.key === "Enter" || e.key === " ")
+              ) {
                 e.preventDefault();
                 onOpen(task);
               }
@@ -148,21 +254,38 @@ export function TaskCard({ task, onOpen, onToggleDone, done = false, showUrgency
         </button>
       ) : null}
 
-
       <div className="task-copy min-w-0 flex-1">
         <div className="task-head flex items-start justify-between gap-2">
-          <h3 className="line-clamp-2 min-w-0 text-sm font-semibold leading-snug text-ink">{task.title}</h3>
+          <h3 className="line-clamp-2 min-w-0 text-sm font-semibold leading-snug text-ink">
+            {task.title}
+          </h3>
           <span className="mt-0.5 flex shrink-0 items-center gap-1.5 sm:hidden">
-            <span className={cn("rounded-full px-2 py-0.5 text-xs leading-4", cat.chip)}>{catLabel}</span>
+            <span
+              className={cn(
+                "rounded-full px-2 py-0.5 text-xs leading-4",
+                cat.chip,
+              )}
+            >
+              {catLabel}
+            </span>
           </span>
         </div>
-        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-2">{task.actionSummary}</p>
+        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-2">
+          {task.actionSummary}
+        </p>
 
         <div className="task-meta mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className={cn("task-source hidden items-center gap-1 sm:inline-flex",cat.icon)}>
+          <span
+            className={cn(
+              "task-source hidden items-center gap-1 sm:inline-flex",
+              cat.icon,
+            )}
+          >
             <CatIcon size={16} aria-hidden="true" />
             {catLabel}
-            {task.source && task.source !== catLabel && <span>· {task.source}</span>}
+            {task.source && task.source !== catLabel && (
+              <span>· {task.source}</span>
+            )}
           </span>
           <span className="inline-flex items-center gap-1">
             <Clock className="hidden sm:block" size={15} aria-hidden="true" />
@@ -183,6 +306,7 @@ export function TaskCard({ task, onOpen, onToggleDone, done = false, showUrgency
 }
 
 export interface DoneTaskRowProps {
+  mobile?: boolean;
   task: SyncTask;
   /** Formatted completion label, e.g. "Done Tue 18 Nov". */
   doneAtLabel?: string | null;
@@ -199,7 +323,24 @@ export interface DoneTaskRowProps {
  * Clicking the circle removes the task from the Done list and restores it
  * into the upcoming schedule.
  */
-export function DoneTaskRow({ task, doneAtLabel, onRestore, onOpen }: DoneTaskRowProps) {
+export function DoneTaskRow({
+  task,
+  mobile,
+  doneAtLabel,
+  onRestore,
+  onOpen,
+}: DoneTaskRowProps) {
+  if (mobile) {
+    return (
+      <MobileTask
+        task={task}
+        onOpen={onOpen}
+        onAction={onRestore}
+        completed
+        doneAtLabel={doneAtLabel}
+      />
+    );
+  }
   const cat = CATEGORY_UI[task.category];
   const CatIcon = CATEGORY_ICONS[task.category];
   const interactive = Boolean(onOpen);
@@ -212,7 +353,10 @@ export function DoneTaskRow({ task, doneAtLabel, onRestore, onOpen }: DoneTaskRo
       onKeyDown={
         onOpen
           ? (e) => {
-              if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+              if (
+                e.target === e.currentTarget &&
+                (e.key === "Enter" || e.key === " ")
+              ) {
                 e.preventDefault();
                 onOpen(task);
               }
@@ -247,7 +391,10 @@ export function DoneTaskRow({ task, doneAtLabel, onRestore, onOpen }: DoneTaskRo
           />
         </button>
       ) : (
-        <span aria-hidden="true" className="-m-3 flex h-11 w-11 shrink-0 items-center justify-center">
+        <span
+          aria-hidden="true"
+          className="-m-3 flex h-11 w-11 shrink-0 items-center justify-center"
+        >
           <CheckCircle weight="fill" className="h-5 w-5 text-brand" />
         </span>
       )}
@@ -255,15 +402,22 @@ export function DoneTaskRow({ task, doneAtLabel, onRestore, onOpen }: DoneTaskRo
       {/* Category icon */}
       <span
         aria-hidden="true"
-        className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-alt", cat.icon)}
+        className={cn(
+          "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-alt",
+          cat.icon,
+        )}
       >
         <CatIcon className="h-4 w-4" />
       </span>
 
       {/* Muted title (up to two lines) + one line action summary */}
       <div className="min-w-0 flex-1">
-        <h3 className="line-clamp-2 min-w-0 text-sm font-medium leading-snug text-ink-3">{task.title}</h3>
-        <p className="mt-0.5 line-clamp-1 text-xs leading-relaxed text-ink-4">{task.actionSummary}</p>
+        <h3 className="line-clamp-2 min-w-0 text-sm font-medium leading-snug text-ink-3">
+          {task.title}
+        </h3>
+        <p className="mt-0.5 line-clamp-1 text-xs leading-relaxed text-ink-4">
+          {task.actionSummary}
+        </p>
       </div>
 
       {/* Mono "Done <date>" label on desktop */}
@@ -305,8 +459,13 @@ export function ConflictGroup({
       className="clash"
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2 pt-1">
-        <WarningCircle className="h-4 w-4 shrink-0 text-status-warn" aria-hidden="true" />
-        <span className="text-xs font-semibold leading-4 text-status-warn">Schedule conflict</span>
+        <WarningCircle
+          className="h-4 w-4 shrink-0 text-status-warn"
+          aria-hidden="true"
+        />
+        <span className="text-xs font-semibold leading-4 text-status-warn">
+          Schedule conflict
+        </span>
         <span className="text-xs leading-4 text-ink-3">
           {count} deadline{count === 1 ? "" : "s"} overlap on this day
         </span>
