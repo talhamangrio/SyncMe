@@ -5,7 +5,6 @@ import { Hero } from "@/components/landing/hero";
 import { Benefits } from "@/components/landing/benefits";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { Faq } from "@/components/landing/faq";
-import { FinalCta } from "@/components/landing/final-cta";
 import { SiteFooter } from "@/components/site-footer";
 
 const AUTH_ERROR_LABELS: Record<string, string> = {
@@ -43,7 +42,6 @@ export function LandingClient({
         <Benefits />
         <HowItWorks />
         <Faq />
-        <FinalCta signedIn={signedIn} />
       </main>
       <SiteFooter />
     </div>

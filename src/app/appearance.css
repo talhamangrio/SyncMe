@@ -67,7 +67,7 @@ html.dark {
 .dark .planner > header {
   background: #21182bee;
 }
-.dark :is(.sample, section[aria-label="Get started"]) {
+.dark .sample {
   background: #352440;
 }
 .dark #faq {

@@ -1,3 +1,4 @@
+import { PaperPlane } from "./paper-plane";
 import { MagneticLink } from "./magnetic-link";
 import { ArrowRight, GraduationCap, Play } from "lucide-react";
 import { GoogleMark } from "./google-mark";
@@ -11,6 +12,7 @@ export function Hero({
 }) {
   return (
     <section className="campus">
+      <div aria-hidden="true" className="breeze" />
       <div aria-hidden="true" className="blossoms">
         {Array.from({ length: 12 }, (_, i) => (
           <i key={i} />
@@ -28,10 +30,14 @@ export function Hero({
         <div className="school">
           <GraduationCap size={19} /> Built for University of Debrecen students
         </div>
-        <h1>
-          <span>Your student life,</span>
+        <h1 aria-label="Your student life, in sync.">
+          <span>
+            <span className="roll-copy">Your student life,</span>
+          </span>
           <br />
-          <em>in sync.</em>
+          <em>
+            <span className="roll-copy">in sync.</span>
+          </em>
           <svg className="spark" viewBox="0 0 74 75" aria-hidden="true">
             <path
               fill="#fff6da"
@@ -40,26 +46,7 @@ export function Hero({
               d="M37 1Q36 28 15 31Q35 33 37 61Q41 34 60 31Q40 28 37 1ZM11 46Q10 57 1 59Q10 60 11 72Q13 60 22 59Q13 57 11 46Z"
             />
           </svg>
-          <svg
-            className="flight"
-            viewBox="0 0 206 118"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path
-              strokeDasharray="5 6"
-              d="M3 96C87 150 126 43 72 65C38 79 92 131 150 53"
-            />
-            <g className="paper">
-              <path fill="#fffaf5" d="M125 34L201 5L175 69L154 49Z" />
-              <path fill="#baa2ea" d="M154 49L201 5L162 57L151 68Z" />
-              <path d="M151 68L167 61" />
-            </g>
-          </svg>
+          <PaperPlane />
         </h1>
         <p className="intro">
           SyncMe turns your Gmail and Moodle updates into one clear schedule for

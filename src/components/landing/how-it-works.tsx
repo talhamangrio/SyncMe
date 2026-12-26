@@ -1,52 +1,97 @@
 "use client";
 
-import { RiseLine, Reveal } from "@/components/landing/reveal";
+import { useEffect, useRef, useState } from "react";
+import { Link2, MailSearch, CalendarCheck } from "lucide-react";
 
-interface Step {
-  num: string;
-  title: string;
-  text: string;
-}
-
-const STEPS: Step[] = [
+const steps = [
   {
-    num: "01",
+    icon: Link2,
     title: "Connect your accounts",
-    text: "Sign in with Google (read only) and paste your Moodle .ics feed. Under a minute.",
+    text: "Sign in with Google for read-only access and paste your Moodle calendar link.",
   },
   {
-    num: "02",
+    icon: MailSearch,
     title: "Check for updates",
-    text: "SyncMe scans your last 30 days and rechecks every 30 seconds while the dashboard is open.",
+    text: "SyncMe checks the last 30 days of email and refreshes every 30 seconds while your dashboard is open.",
   },
   {
-    num: "03",
+    icon: CalendarCheck,
     title: "Plan your day",
     text: "Review deadlines by day, spot clashes and check off finished tasks.",
   },
 ];
 
 export function HowItWorks() {
+  const section = useRef<HTMLElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    const track = section.current!;
+    const content = panel.current!;
+    function sync() {
+      const bounds = track.getBoundingClientRect();
+      const distance = bounds.height - content.offsetHeight;
+      if (distance <= 0) return;
+      const progress = Math.min(1, Math.max(0, -bounds.top / distance));
+      setActive(
+        Math.min(steps.length - 1, Math.floor(progress * steps.length)),
+      );
+    }
+    const observer = new ResizeObserver(sync);
+    observer.observe(track);
+    observer.observe(content);
+    window.addEventListener("scroll", sync, { passive: true });
+    sync();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", sync);
+    };
+  }, []);
+
+  function jump(index: number) {
+    const bounds = section.current!.getBoundingClientRect();
+    const distance = bounds.height - panel.current!.offsetHeight;
+    if (distance <= 0) {
+      setActive(index);
+      return;
+    }
+    const target =
+      window.scrollY + bounds.top + (distance * (index + 0.5)) / steps.length;
+    window.scrollTo({
+      top: target,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  }
+
   return (
-    <section id="how-it-works" aria-label="How it works" className="scroll-mt-24 bg-white px-4 py-16 sm:px-6 sm:py-24">
-      <div className="mx-auto max-w-6xl">
-        <h2 className="heading-2 text-ink">
-          <RiseLine mode="scroll">How SyncMe works</RiseLine>
-        </h2>
-        <div className="relative mt-12">
-          <div aria-hidden="true" className="absolute left-0 right-0 top-5 hidden h-px bg-border sm:block" />
-          <div className="grid gap-8 sm:grid-cols-3">
-            {STEPS.map((step, i) => (
-              <Reveal key={step.num} delay={i * 0.1}>
-                <div>
-                  <span className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white font-mono caption-1 text-ink-3">
-                    {step.num}
+    <section ref={section} id="how-it-works" aria-label="How it works">
+      <div className="steps-stage" ref={panel}>
+        <div className="steps-inner">
+          <h2 className="heading-2">How SyncMe works</h2>
+          <ol className="steps">
+            {steps.map(({ title, text, icon: Icon }, i) => (
+              <li key={title}>
+                <button
+                  type="button"
+                  className="step"
+                  aria-current={active === i ? "step" : undefined}
+                  onClick={() => jump(i)}
+                >
+                  <span className="step-icon">
+                    <Icon size={25} aria-hidden="true" />
                   </span>
-                  <h3 className="title-1 mt-8 text-ink">{step.title}</h3>
-                  <p className="body-3 mt-2 text-ink-3">{step.text}</p>
-                </div>
-              </Reveal>
+                  <span className="step-number">0{i + 1}</span>
+                  <strong>{title}</strong>
+                  <span className="step-description">{text}</span>
+                </button>
+              </li>
             ))}
+          </ol>
+          <div className="steps-track" aria-hidden="true">
+            <i style={{ transform: `translateX(${active * 100}%)` }} />
           </div>
         </div>
       </div>

@@ -251,9 +251,6 @@ button {
 #faq button {
   font-weight: 600;
 }
-section[aria-label="Get started"] {
-  background: linear-gradient(105deg, #ecdeff, #fbe4f3);
-}
 @media (max-width: 920px) {
   .examples {
     grid-template-columns: 1fr;
@@ -516,9 +513,8 @@ section[aria-label="Get started"] {
   }
   .flight {
     overflow: visible;
-    animation: plane-in 1.15s 0.32s cubic-bezier(0.18, 0.72, 0.28, 1) backwards;
   }
-  .flight > path {
+  .plane-trail {
     animation: trail 1.1s linear infinite;
   }
   .paper {
@@ -647,12 +643,6 @@ section[aria-label="Get started"] {
       translate: 0 24px;
     }
   }
-  @keyframes plane-in {
-    from {
-      opacity: 0;
-      transform: translate(-65%, 45%) rotate(-24deg);
-    }
-  }
   @keyframes trail {
     to {
       stroke-dashoffset: -22;
@@ -734,7 +724,7 @@ section[aria-label="Get started"] {
   .sky .spark {
     animation-duration: 2.4s;
   }
-  .flight > path {
+  .plane-trail {
     animation-duration: 0.78s;
   }
 }
@@ -745,7 +735,7 @@ section[aria-label="Get started"] {
     animation: gentle-reveal 0.68s ease-out;
   }
   .spark,
-  .flight > path {
+  .plane-trail {
     animation: gentle-reveal 2.5s ease-in-out infinite alternate;
   }
   @keyframes gentle-reveal {
@@ -755,5 +745,405 @@ section[aria-label="Get started"] {
     to {
       opacity: 1;
     }
+  }
+}
+
+/* The flight crosses the headline's stacking layer on the return trip. */
+.sky h1 {
+  isolation: isolate;
+}
+.sky h1 > span,
+.sky h1 > em {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+}
+.flight {
+  z-index: 1;
+  aspect-ratio: 206/118;
+  display: block;
+  overflow: visible;
+  font:
+    650 12px/1.2 var(--jakarta),
+    sans-serif;
+  letter-spacing: 0;
+  border-radius: 14px;
+  touch-action: manipulation;
+}
+.flight svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+.flight::before {
+  content: "";
+  position: absolute;
+  inset: -6px -6px -10px;
+}
+.flight span {
+  position: absolute;
+  top: 69%;
+  right: 0;
+  color: var(--primary);
+  white-space: nowrap;
+  transition: opacity 0.2s;
+}
+.flight:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.flight:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 6px;
+}
+.plane-route {
+  transform-box: view-box;
+  transform-origin: 163px 37px;
+  filter: drop-shadow(0 3px 2px #4e20632e);
+}
+.flight[data-flying="true"] {
+  pointer-events: none;
+  animation: none;
+}
+.flight[data-flying="true"] span {
+  opacity: 0;
+}
+.flight[data-flying="true"] .paper {
+  animation: none;
+}
+.flight[data-flying="true"] .plane-trail {
+  opacity: 0.35;
+}
+.roll-copy {
+  display: inline-block;
+  transform-origin: 50% 54%;
+  cursor: default;
+}
+.breeze {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+}
+.breeze::before,
+.breeze::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(
+    ellipse 29% 42% at 38% 58%,
+    #e0c3ff80,
+    transparent 100%
+  );
+}
+.breeze::after {
+  background: radial-gradient(
+    ellipse 23% 38% at 66% 45%,
+    #ffcbe783,
+    transparent 100%
+  );
+}
+.dark .breeze {
+  opacity: 0.27;
+}
+@media (min-width: 960px) {
+  .campus::before {
+    z-index: -1;
+  }
+  .breeze {
+    right: 44%;
+    mask-image: linear-gradient(to right, #000 70%, transparent);
+  }
+  .campus .blossoms {
+    left: 0;
+  }
+  .campus .blossoms i:nth-child(odd) {
+    display: block;
+  }
+  .campus .blossoms i:nth-child(3),
+  .campus .blossoms i:nth-child(4),
+  .campus .blossoms i:nth-child(6) {
+    display: none;
+  }
+  .campus .blossoms i:nth-child(1) {
+    --start: 2%;
+  }
+  .campus .blossoms i:nth-child(2) {
+    --start: 49%;
+  }
+  .campus .blossoms i:nth-child(5) {
+    --start: 42%;
+  }
+}
+@media (max-width: 720px) {
+  .flight {
+    font-size: 10px;
+  }
+  .flight span {
+    top: 76%;
+    right: -2px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .breeze::before {
+    animation: sky-light 10s ease-in-out infinite alternate;
+  }
+  .breeze::after {
+    animation: sky-light 13s -7s ease-in-out infinite alternate-reverse;
+  }
+  .sky h1 > :is(span, em):is(:hover, :active) .roll-copy,
+  .mast a[aria-label="SyncMe home"]:hover .title-3 {
+    animation: word-roll 0.72s cubic-bezier(0.23, 0.82, 0.32, 1);
+  }
+  @keyframes sky-light {
+    from {
+      translate: -18% -13%;
+      opacity: 0.55;
+    }
+    to {
+      translate: 16% 12%;
+      opacity: 1;
+    }
+  }
+  @keyframes word-roll {
+    0%,
+    100% {
+      transform: perspective(650px) translateY(0) rotateX(0);
+    }
+    40% {
+      transform: perspective(650px) translateY(0.18em) rotateX(-86deg);
+      opacity: 0.2;
+    }
+    41% {
+      transform: perspective(650px) translateY(-0.22em) rotateX(86deg);
+      opacity: 0.2;
+    }
+    80% {
+      transform: perspective(650px) translateY(0.028em) rotateX(-6deg);
+      opacity: 1;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .breeze::before,
+  .breeze::after {
+    animation: light-pulse 6s ease-in-out infinite alternate;
+  }
+  .roll-copy:hover {
+    color: var(--primary);
+    filter: brightness(1.2);
+  }
+  @keyframes light-pulse {
+    from {
+      opacity: 0.18;
+    }
+    to {
+      opacity: 0.95;
+    }
+  }
+}
+
+/* The pinned interval is native scrolling, with three equal stages. */
+#how-it-works {
+  position: relative;
+}
+#how-it-works::after {
+  content: "";
+  display: block;
+  height: 170svh;
+}
+.steps-stage {
+  display: grid;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  padding: 46px 0;
+}
+.steps-inner {
+  width: min(88%, 1170px);
+  margin: auto;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: clamp(28px, 6svh, 64px) 0 32px;
+}
+.step {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  align-content: start;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: clamp(18px, 2.2vw, 34px);
+  border: 1px solid #ffffff25;
+  border-radius: 24px;
+  text-align: left;
+  background: #ffffff06;
+  color: #e5d9f6;
+  transition:
+    background-color 0.42s,
+    color 0.42s,
+    border-color 0.42s,
+    box-shadow 0.45s;
+}
+.step-icon {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
+  background: #ffffff13;
+  color: #dfc4ff;
+}
+.step-number {
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.step strong,
+.step-description {
+  grid-column: 1/-1;
+}
+.step strong {
+  margin-top: 22px;
+  font-size: clamp(19px, 1.7vw, 25px);
+  line-height: 1.28;
+  letter-spacing: -0.04em;
+}
+.step-description {
+  font-size: 15px;
+  line-height: 1.65;
+}
+.step:hover,
+.step:focus-visible {
+  border-color: #e4c8ff;
+}
+.step[aria-current] {
+  background: #f7efff;
+  color: #281540;
+  box-shadow: 0 12px 45px #bf8dff29;
+}
+.step[aria-current] .step-icon {
+  background: #6938c7;
+  color: white;
+}
+.step[aria-current] .step-number {
+  color: #6938c7;
+}
+.steps-track {
+  height: 4px;
+  background: #ffffff25;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.steps-track i {
+  display: block;
+  width: calc(100% / 3);
+  height: 100%;
+  background: #dfbaff;
+  border-radius: inherit;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .steps-track i {
+    transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .step {
+    transition-property:
+      background-color, color, border-color, box-shadow, translate;
+  }
+  .step[aria-current] {
+    translate: 0 -6px;
+  }
+  .step[aria-current] svg {
+    animation: bob 0.55s;
+  }
+}
+@media (max-width: 760px) {
+  .steps-stage {
+    padding: 24px 0;
+  }
+  .steps-inner {
+    width: 91%;
+  }
+  .steps {
+    grid-template-columns: 1fr;
+    margin: 24px 0 18px;
+    gap: 12px;
+  }
+  .step {
+    padding: 16px;
+    grid-template-columns: auto 1fr auto;
+    gap: 8px 11px;
+    border-radius: 17px;
+  }
+  .step-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+  .step-icon svg {
+    width: 20px;
+  }
+  .step-number {
+    grid-column: 3;
+    grid-row: 1;
+    font-size: 12px;
+  }
+  .step strong {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    font-size: 17px;
+  }
+  .step-description {
+    font-size: 13px;
+    line-height: 1.47;
+  }
+  .step[aria-current] {
+    translate: none;
+  }
+}
+@media (max-height: 500px), (max-width: 760px) and (max-height: 640px) {
+  .steps-stage {
+    padding: 22px 0;
+  }
+  .steps {
+    margin: 16px 0;
+    gap: 8px;
+  }
+  .step {
+    padding: 12px;
+    gap: 6px;
+  }
+  .step strong {
+    margin: 0;
+    font-size: 16px;
+  }
+  .step-description {
+    font-size: 12px;
+  }
+  .step-icon {
+    width: 28px;
+    height: 28px;
+  }
+  .steps-inner h2 {
+    font-size: 26px;
+  }
+}
+@media (max-height: 380px), (max-width: 760px) and (max-height: 515px) {
+  #how-it-works::after {
+    display: none;
+  }
+  .steps-stage {
+    position: relative;
+  }
+  .steps-track {
+    display: none;
   }
 }
