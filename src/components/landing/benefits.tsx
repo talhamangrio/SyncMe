@@ -1,103 +1,106 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { BookOpen, EnvelopeSimple, Sparkle, WarningCircle } from "@phosphor-icons/react/dist/ssr";
-import type { Icon } from "@phosphor-icons/react";
-import { cn } from "@/lib/utils";
-import { RiseLine, Reveal } from "@/components/landing/reveal";
+import { useState } from "react";
+import {
+  Mail,
+  CalendarDays,
+  CalendarClock,
+  TriangleAlert,
+  Check,
+} from "lucide-react";
 
-interface Benefit {
-  title: string;
-  detail: string;
-  icon: Icon;
-  tintBg: string;
-  tintText: string;
-  fragment: ReactNode;
-}
+const examples = [
+  {
+    icon: Mail,
+    label: "Gmail",
+    title: "Find the dates buried in your inbox.",
+    copy: "Pick out exam times, Neptun notices and appointments from the last 30 days of email. Gmail access is read-only.",
+    tasks: [
+      ["Anatomy exam", "09:00", "Room 204 · Faculty of Medicine"],
+      [
+        "Residence permit renewal",
+        "15:30",
+        "Bring your passport and address card",
+      ],
+    ],
+  },
+  {
+    icon: CalendarDays,
+    label: "Moodle",
+    title: "Keep coursework on the same calendar.",
+    copy: "Paste your private Moodle calendar link once. Quizzes and assignments appear alongside dates from your email.",
+    tasks: [
+      ["Biochemistry quiz", "10:00", "Complete the quiz on Moodle"],
+      ["Lab report", "23:59", "Upload your report before midnight"],
+    ],
+  },
+  {
+    icon: TriangleAlert,
+    label: "Conflicts",
+    title: "See busy days before they arrive.",
+    copy: "When two deadlines fall on the same day, SyncMe groups them together so you can plan ahead.",
+    tasks: [
+      ["Clinical appointment", "11:00", "University clinic · Building B"],
+      ["Statistics midterm", "11:30", "Lecture hall 3"],
+    ],
+  },
+];
 
 export function Benefits() {
-  const BENEFITS: Benefit[] = [
-    {
-      title: "Catch every message that matters",
-      detail: "Read only Google access surfaces Neptun, clinic, immigration and professor mail the moment it lands.",
-      icon: EnvelopeSimple,
-      tintBg: "bg-cat-neptun-bg",
-      tintText: "text-cat-neptun",
-      fragment: (
-        <div className="flex items-center gap-2 rounded-lg border border-border bg-white px-3 py-2">
-          <span className="caption-3 rounded-full bg-cat-neptun-bg px-2 py-1 text-cat-neptun">Neptun</span>
-          <span className="caption-4 truncate text-ink-3">Registration window closes</span>
-          <span className="caption-4 ml-auto shrink-0 font-mono text-ink">Fri 18 Dec</span>
-        </div>
-      ),
-    },
-    {
-      title: "Paste your Moodle link once",
-      detail: "Add your private elearning.unideb.hu calendar feed one time and every quiz and assignment deadline flows in.",
-      icon: BookOpen,
-      tintBg: "bg-cat-moodle-bg",
-      tintText: "text-cat-moodle",
-      fragment: (
-        <div className="flex items-center gap-2 rounded-lg border border-border bg-white px-3 py-2">
-          <span className="caption-3 rounded-full bg-cat-moodle-bg px-2 py-1 text-cat-moodle">Moodle</span>
-          <span className="caption-4 truncate text-ink-3">Quiz 3 closes</span>
-          <span className="caption-4 ml-auto shrink-0 font-mono text-ink">Fri 19 Dec, 23:59</span>
-        </div>
-      ),
-    },
-    {
-      title: "Read less, act faster",
-      detail: "Messy email threads become clean tasks with a due date, a category, and a one line next step.",
-      icon: Sparkle,
-      tintBg: "bg-cat-medical-bg",
-      tintText: "text-cat-medical",
-      fragment: (
-        <div className="flex items-center gap-2 rounded-lg border border-border bg-white px-3 py-2">
-          <span className="caption-3 rounded-full bg-cat-immigration-bg px-2 py-1 text-cat-immigration">Immigration</span>
-          <span className="caption-4 truncate text-ink-3">Upload scanned documents</span>
-          <span className="caption-4 ml-auto shrink-0 font-mono text-ink">Mon 14 Dec, 17:00</span>
-        </div>
-      ),
-    },
-    {
-      title: "See collisions before they happen",
-      detail: "When two deadlines share a day, SyncMe flags the clash so you can reschedule early.",
-      icon: WarningCircle,
-      tintBg: "bg-status-warn-bg",
-      tintText: "text-status-warn",
-      fragment: (
-        <div className="flex items-center gap-2 rounded-lg border border-status-warn-border bg-status-warn-bg px-3 py-2">
-          <WarningCircle className="h-4 w-4 shrink-0 text-status-warn" aria-hidden="true" />
-          <span className="caption-3 text-status-warn">Schedule conflict</span>
-          <span className="caption-1 ml-auto shrink-0 text-ink-3">2 deadlines on Tue 9 Dec</span>
-        </div>
-      ),
-    },
-  ];
-
+  const [index, select] = useState(0);
+  const [done, setDone] = useState<string[]>([]);
+  const example = examples[index];
   return (
-    <section aria-label="Benefits" className="bg-alt px-4 py-16 sm:px-6 sm:py-24">
-      <div className="mx-auto max-w-6xl">
-        <h2 className="heading-2 text-ink">
-          <RiseLine mode="scroll">From inbox chaos to a plan</RiseLine>
-        </h2>
-        <div className="mt-12 grid gap-4 sm:grid-cols-2">
-          {BENEFITS.map((benefit, i) => (
-            <Reveal key={benefit.title} delay={i * 0.08} className="h-full">
-              <article className="card-hover flex h-full flex-col rounded-2xl border border-border bg-white p-6">
-                <span
-                  aria-hidden="true"
-                  className={cn("flex h-10 w-10 items-center justify-center rounded-full", benefit.tintBg)}
-                >
-                  <benefit.icon className={cn("h-5 w-5", benefit.tintText)} />
-                </span>
-                <h3 className="title-2 mt-4 text-ink">{benefit.title}</h3>
-                <p className="body-6 mt-2 text-ink-3">{benefit.detail}</p>
-                <div className="mt-auto pt-6">{benefit.fragment}</div>
-              </article>
-            </Reveal>
+    <section id="features" className="examples">
+      <div>
+        <div className="choices">
+          {examples.map(({ icon: Icon, label }, i) => (
+            <button
+              key={label}
+              aria-pressed={i === index}
+              onClick={() => select(i)}
+            >
+              <Icon size={16} />
+              {label}
+            </button>
           ))}
         </div>
+        <h2 className="heading-2 mt-7">{example.title}</h2>
+        <p className="mt-5 leading-7 text-ink-2">{example.copy}</p>
+      </div>
+      <div className="sample">
+        <h3>
+          <CalendarClock size={20} /> Today&apos;s schedule{" "}
+          <small>Example</small>
+        </h3>
+        {index === 2 && (
+          <p className="mt-4 text-sm text-status-warn">
+            Two events just 30 minutes apart
+          </p>
+        )}
+        {example.tasks.map(([name, time, detail]) => {
+          const checked = done.includes(name);
+          return (
+            <button
+              key={name}
+              aria-pressed={checked}
+              onClick={() =>
+                setDone(
+                  checked
+                    ? done.filter((item) => item !== name)
+                    : [...done, name],
+                )
+              }
+            >
+              <span>{checked && <Check size={15} />}</span>
+              <strong>
+                {name}
+                <small>{detail}</small>
+              </strong>
+              <time>{time}</time>
+            </button>
+          );
+        })}
       </div>
     </section>
   );

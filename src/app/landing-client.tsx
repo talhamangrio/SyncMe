@@ -42,11 +42,6 @@ export function LandingClient({
         <Hero signedIn={signedIn} authBanner={banner} />
         <Benefits />
         <HowItWorks />
-        {/*
-          Social proof: no invented testimonials.
-          {{testimonial}} — real student quotes slot in here once collected.
-          Until then the hero trust line carries the three trust signals.
-        */}
         <Faq />
         <FinalCta signedIn={signedIn} />
       </main>

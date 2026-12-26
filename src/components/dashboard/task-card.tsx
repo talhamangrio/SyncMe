@@ -110,7 +110,7 @@ export function TaskCard({ task, onOpen, onToggleDone, done = false, showUrgency
       onKeyDown={
         onOpen
           ? (e) => {
-              if (e.key === "Enter" || e.key === " ") {
+              if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
                 e.preventDefault();
                 onOpen(task);
               }
@@ -119,7 +119,7 @@ export function TaskCard({ task, onOpen, onToggleDone, done = false, showUrgency
       }
       aria-label={interactive ? `Open source for ${task.title}` : undefined}
       className={cn(
-        "group/row relative flex w-full items-center gap-3 rounded-xl border border-border bg-white px-4 py-3 text-left",
+        "agenda-row group/row relative flex w-full items-center gap-3 rounded-xl border border-border bg-white px-4 py-3 text-left",
         "transition-[background-color,border-color,box-shadow] duration-200 ease-base",
         "hover:border-line-strong hover:bg-page",
         interactive && "cursor-pointer",
@@ -192,7 +192,7 @@ export function TaskCard({ task, onOpen, onToggleDone, done = false, showUrgency
       </div>
 
       {/* Desktop metadata column: urgency, mono date, caret */}
-      <div className="hidden shrink-0 items-center gap-3 sm:flex">
+      <div className="due-meta hidden shrink-0 items-center gap-3 sm:flex">
         {urgencyChip}
         {dueChip}
         <CaretRight
@@ -234,7 +234,7 @@ export function DoneTaskRow({ task, doneAtLabel, onRestore, onOpen }: DoneTaskRo
       onKeyDown={
         onOpen
           ? (e) => {
-              if (e.key === "Enter" || e.key === " ") {
+              if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
                 e.preventDefault();
                 onOpen(task);
               }
@@ -243,7 +243,7 @@ export function DoneTaskRow({ task, doneAtLabel, onRestore, onOpen }: DoneTaskRo
       }
       aria-label={interactive ? `Open source for ${task.title}` : undefined}
       className={cn(
-        "group/row relative flex w-full items-center gap-3 rounded-xl border border-border bg-white px-4 py-3 text-left",
+        "agenda-row group/row relative flex w-full items-center gap-3 rounded-xl border border-border bg-white px-4 py-3 text-left",
         "transition-[background-color,border-color,box-shadow] duration-200 ease-base",
         "hover:border-line-strong hover:bg-page",
         interactive && "cursor-pointer",
@@ -323,7 +323,7 @@ export function ConflictGroup({
     <div
       role="group"
       aria-label={`Schedule conflict: ${count} deadlines overlap on ${dateLabel}`}
-      className="space-y-1.5 rounded-2xl border border-status-warn-border/50 bg-status-warn-bg/40 p-2"
+      className="clash"
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2 pt-1">
         <WarningCircle className="h-4 w-4 shrink-0 text-status-warn" aria-hidden="true" />

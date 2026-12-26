@@ -6,8 +6,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--jakarta), sans-serif;
+  --font-mono: ui-monospace, monospace;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -44,43 +44,39 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* ─── SyncMe daylight tokens ─────────────────────────────────────────────────
-   Crisp alabaster page with soft sky-to-cobalt atmospheric depth, white
-   surfaces, slate ink. The only gradients: the brand blue ramp (accents and
-   the hero highlight) and the top-of-page ambient glow.                      */
 @theme {
   /* Surfaces */
-  --color-page: #f8fafc;
-  --color-alt: #f1f5f9;
-  --color-inset: #f1f5f9;
-  --color-line: #e2e8f0;
-  --color-line-strong: #cbd5e1;
+  --color-page: #fbf9fe;
+  --color-alt: #f3edfa;
+  --color-inset: #f3edfa;
+  --color-line: #e6ddf0;
+  --color-line-strong: #cfc0de;
 
-  /* Slate ink scale */
-  --color-ink: #0f172a;
-  --color-ink-2: #475569;
-  --color-ink-3: #64748b;
-  --color-ink-4: #94a3b8;
-  --color-mono-ink: #334155;
+  /* Plum ink scale */
+  --color-ink: #241737;
+  --color-ink-2: #554465;
+  --color-ink-3: #6e607e;
+  --color-ink-4: #9587a4;
+  --color-mono-ink: #47315a;
 
-  /* Brand blues */
-  --color-brand: #2563eb;
-  --color-brand-deep: #1d4ed8;
-  --color-brand-mid: #0284c7;
-  --color-brand-sky: #38bdf8;
+  /* Brand purples */
+  --color-brand: #6938c7;
+  --color-brand-deep: #5124a1;
+  --color-brand-mid: #8441bf;
+  --color-brand-sky: #b24b84;
 
   /* Category tints (text on flat tinted background) */
-  --color-cat-neptun: #1d4ed8;
-  --color-cat-neptun-bg: #dbeafe;
+  --color-cat-neptun: #5124a1;
+  --color-cat-neptun-bg: #efe3ff;
   --color-cat-moodle: #c2410c;
   --color-cat-moodle-bg: #ffedd5;
-  --color-cat-medical: #047857;
-  --color-cat-medical-bg: #d1fae5;
+  --color-cat-medical: #942761;
+  --color-cat-medical-bg: #fce0ef;
   --color-cat-immigration: #7e22ce;
   --color-cat-immigration-bg: #f3e8ff;
   /* Gmail bucket (Medical + Immigration mail): neutral slate chip */
-  --color-cat-gmail: #475569;
-  --color-cat-gmail-bg: #e2e8f0;
+  --color-cat-gmail: #554465;
+  --color-cat-gmail-bg: #e6ddf0;
 
   /* Status tints (always paired with an icon and a text label) */
   --color-status-high: #b91c1c;
@@ -88,67 +84,44 @@
   --color-status-warn: #b45309;
   --color-status-warn-bg: #fffbeb;
   --color-status-warn-border: #f59e0b;
-  --color-status-low: #64748b;
-  --color-status-low-bg: #f1f5f9;
+  --color-status-low: #6e607e;
+  --color-status-low-bg: #f3edfa;
 }
 
 :root {
   --radius: 0.75rem;
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #fbf9fe;
+  --foreground: #241737;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #241737;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #2563eb;
+  --popover-foreground: #241737;
+  --primary: #6938c7;
   --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #f1f5f9;
-  --accent-foreground: #0f172a;
+  --secondary: #f3edfa;
+  --secondary-foreground: #241737;
+  --muted: #f3edfa;
+  --muted-foreground: #6e607e;
+  --accent: #f3edfa;
+  --accent-foreground: #241737;
   --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #2563eb;
-  --chart-1: #2563eb;
-  --chart-2: #0284c7;
-  --chart-3: #38bdf8;
-  --chart-4: #64748b;
-  --chart-5: #cbd5e1;
+  --border: #e6ddf0;
+  --input: #e6ddf0;
+  --ring: #6938c7;
+  --chart-1: #6938c7;
+  --chart-2: #8441bf;
+  --chart-3: #b24b84;
+  --chart-4: #6e607e;
+  --chart-5: #cfc0de;
   --sidebar: #ffffff;
-  --sidebar-foreground: #0f172a;
-  --sidebar-primary: #2563eb;
+  --sidebar-foreground: #241737;
+  --sidebar-primary: #6938c7;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f1f5f9;
-  --sidebar-accent-foreground: #0f172a;
-  --sidebar-border: #e2e8f0;
-  --sidebar-ring: #2563eb;
-}
-
-/* SyncMe ships light only: no dark mode, no theme toggle, no dark styles. */
-.dark {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --card: #ffffff;
-  --card-foreground: #0f172a;
-  --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #2563eb;
-  --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #f1f5f9;
-  --accent-foreground: #0f172a;
-  --destructive: #b91c1c;
-  --destructive-foreground: #ffffff;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #2563eb;
+  --sidebar-accent: #f3edfa;
+  --sidebar-accent-foreground: #241737;
+  --sidebar-border: #e6ddf0;
+  --sidebar-ring: #6938c7;
 }
 
 @layer base {
@@ -163,7 +136,7 @@
     @apply bg-background text-foreground font-sans;
   }
   ::selection {
-    background: rgba(37, 99, 235, 0.14);
+    background: rgba(105, 56, 199, 0.14);
   }
   @media (prefers-reduced-motion: reduce) {
     html {
@@ -248,23 +221,6 @@
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Top-of-page ambient glow: soft sky-to-cobalt depth behind all content. */
-.ambient-glow {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 480px;
-  z-index: -10;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse 80% 50% at 50% -10%,
-    rgba(37, 99, 235, 0.12),
-    rgba(56, 189, 248, 0.05) 55%,
-    transparent 100%
-  );
-}
-
 /* Floating glass navigation surface. */
 .glass-nav {
   background: rgba(255, 255, 255, 0.85);
@@ -272,31 +228,31 @@
   -webkit-backdrop-filter: blur(12px);
 }
 
-/* Brand blue gradient text: the single accent ramp (hero highlight). */
+/* Brand purple gradient text: the single accent ramp (hero highlight). */
 .text-gradient-brand {
-  background-image: linear-gradient(135deg, #2563eb 0%, #0284c7 50%, #38bdf8 100%);
+  background-image: linear-gradient(135deg, #6938c7 0%, #8441bf 50%, #b24b84 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* Primary button: cobalt surface, top inner highlight, soft blue shadow. */
+/* Primary button: violet surface, top inner highlight, soft purple shadow. */
 .btn-primary {
-  background-color: #2563eb;
+  background-color: #6938c7;
   color: #ffffff;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    0 6px 20px -4px rgba(37, 99, 235, 0.4);
+    0 6px 20px -4px rgba(105, 56, 199, 0.4);
   transition:
     background-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1),
     transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .btn-primary:hover {
-  background-color: #1d4ed8;
+  background-color: #5124a1;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    0 8px 24px -4px rgba(37, 99, 235, 0.45);
+    0 8px 24px -4px rgba(105, 56, 199, 0.45);
 }
 .btn-primary:active {
   transform: scale(0.98);
@@ -305,15 +261,15 @@
 /* Secondary button: white surface with a hairline border, quiet hover. */
 .btn-secondary {
   background-color: #ffffff;
-  color: #0f172a;
+  color: #241737;
   transition:
     background-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
     transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .btn-secondary:hover {
-  background-color: #f8fafc;
-  border-color: #cbd5e1;
+  background-color: #fbf9fe;
+  border-color: #cfc0de;
 }
 .btn-secondary:active {
   transform: scale(0.98);
@@ -330,7 +286,7 @@
 }
 .card-hover:hover {
   transform: translateY(-2px);
-  border-color: #cbd5e1;
+  border-color: #cfc0de;
   box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.06);
 }
 .card-hover:active {
@@ -342,19 +298,6 @@
    clipping, so heading text can never be hidden by a composited mask. */
 .reveal-line {
   display: block;
-}
-
-/* Luminous brand emblem: a soft blue ambient halo, brightening on hover. */
-.logo-halo {
-  box-shadow: 0 0 24px rgba(37, 99, 235, 0.25);
-  transition:
-    box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-a:hover .logo-halo,
-button:hover .logo-halo,
-.logo-halo:hover {
-  box-shadow: 0 0 32px rgba(37, 99, 235, 0.45);
 }
 
 /* Skeleton loaders: shaped like real rows, slow opacity pulse (opacity only). */
@@ -392,7 +335,7 @@ button:hover .logo-halo,
 /* ─── Slim scrollbar tuned for the daylight theme ─────────────────────────── */
 .scrollbar-slim {
   scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-color: #cfc0de transparent;
 }
 .scrollbar-slim::-webkit-scrollbar {
   width: 6px;
@@ -402,9 +345,9 @@ button:hover .logo-halo,
   background: transparent;
 }
 .scrollbar-slim::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #cfc0de;
   border-radius: 999px;
 }
 .scrollbar-slim::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #9587a4;
 }

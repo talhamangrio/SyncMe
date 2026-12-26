@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { CaretDown, Question } from "@phosphor-icons/react/dist/ssr";
+import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import { FAQS } from "@/lib/faq-data";
 import { cn } from "@/lib/utils";
 import { BASE_CURVE, Reveal, RiseLine } from "@/components/landing/reveal";
@@ -15,13 +15,8 @@ export function Faq() {
   return (
     <section id="faq" aria-label="Frequently asked questions" className="scroll-mt-24 bg-alt px-4 py-16 sm:px-6 sm:py-24">
       <div className="mx-auto max-w-2xl">
-        {/* Section label: a calm pill so the FAQ anchor is instantly findable */}
-        <p className="caption-3 inline-flex items-center gap-2 rounded-full border border-border bg-white px-3 py-1 text-ink-2">
-          <Question className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-          FAQ
-        </p>
         <h2 className="heading-2 mt-4 text-ink">
-          <RiseLine mode="scroll">Questions students actually ask</RiseLine>
+          <RiseLine mode="scroll">Frequently asked questions</RiseLine>
         </h2>
         <div className="mt-12 space-y-4">
           {FAQS.map((faq, i) => (
@@ -46,7 +41,7 @@ export function Faq() {
                 </button>
                 <div id={`faq-panel-${i}`} role="region" aria-labelledby={`faq-trigger-${i}`} hidden={open !== i}>
                   <motion.div
-                    initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                    initial={{ opacity: 0, y: 8 }}
                     animate={
                       open === i
                         ? reduce

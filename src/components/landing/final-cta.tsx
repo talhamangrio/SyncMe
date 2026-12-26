@@ -6,7 +6,7 @@ import { GoogleMark } from "@/components/landing/google-mark";
 import { Reveal } from "@/components/landing/reveal";
 
 const PRIMARY =
-  "btn-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 button-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+  "btn-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 button-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 const QUIET =
   "caption-1 text-ink-3 underline-offset-4 transition-colors duration-300 ease-base hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
@@ -32,7 +32,7 @@ export function FinalCta({ signedIn = false }: { signedIn?: boolean }) {
             </a>
           )}
           <a href="/api/demo/enter" className={QUIET}>
-            Try the live demo sandbox
+            Try the live demo
           </a>
         </div>
         <p className="caption-1 mt-8 text-ink-3">Read only access. No emails stored on servers. Log out anytime.</p>

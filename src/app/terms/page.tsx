@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { ThemeToggle } from "@/components/appearance";
 import { Logo } from "@/components/logo";
 import { SiteFooter } from "@/components/site-footer";
 
@@ -14,7 +15,7 @@ export default function TermsPage() {
     <div className="flex min-h-screen flex-col text-foreground">
       <header className="border-b border-border/60">
         <div className="mx-auto flex h-16 w-full max-w-3xl items-center px-4 sm:px-6">
-          <Logo />
+          <Logo /><ThemeToggle />
         </div>
       </header>
 

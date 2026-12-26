@@ -26,8 +26,8 @@ export function Reveal({
   const reduce = useReducedMotion();
   return (
     <motion.div
-      className={className}
-      initial={reduce ? { opacity: 0 } : { opacity: 0, y }}
+      className={cn("reveal-item",className)}
+      initial={{ opacity: 0, y }}
       whileInView={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
       transition={{ duration: reduce ? 0.3 : 0.75, ease: BASE_CURVE, delay }}
@@ -60,7 +60,7 @@ export function RiseLine({
   mode?: "load" | "scroll";
 }) {
   const reduce = useReducedMotion();
-  const hidden = reduce ? { opacity: 0 } : { opacity: 0, y: 14 };
+  const hidden = { opacity: 0, y: 14 };
   const shown = reduce ? { opacity: 1 } : { opacity: 1, y: 0 };
   const transition = { duration: reduce ? 0.3 : 0.6, ease: BASE_CURVE, delay };
   const motionProps =

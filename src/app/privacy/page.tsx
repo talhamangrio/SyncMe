@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ThemeToggle } from "@/components/appearance";
 import { Logo } from "@/components/logo";
 import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui/button";
@@ -50,7 +51,7 @@ export default function PrivacyPage() {
     <div className="flex min-h-screen flex-col text-foreground">
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Logo />
+          <Logo /><ThemeToggle />
           <Button asChild variant="outline" size="sm" className="gap-2">
             <Link href="/">
               <ArrowLeft className="h-3.5 w-3.5" />
@@ -60,7 +61,7 @@ export default function PrivacyPage() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-12 sm:px-6">
+      <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-12 sm:px-6">
         <div className="flex items-center gap-3">
           <ShieldCheck className="h-8 w-8 text-primary" />
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Privacy Policy</h1>

@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { format } from "date-fns";
+import { Metric } from "@/components/dashboard/metric";
+import { CalendarPlus, Radar, RefreshCw } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import {
@@ -31,6 +33,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ConflictGroup, DoneTaskRow, TaskCard, formatTaskDue } from "@/components/dashboard/task-card";
+import { ThemeToggle } from "@/components/appearance";
 import { Logo } from "@/components/logo";
 import { SiteFooter } from "@/components/site-footer";
 import { BASE_CURVE } from "@/components/landing/reveal";
@@ -75,18 +78,6 @@ function snapshotKeysOf(entries: Record<string, DoneEntry>): Set<string> {
   const keys = new Set<string>();
   for (const entry of Object.values(entries)) keys.add(taskIdentityKey(entry.task));
   return keys;
-}
-
-/** One summary tile in the top grid; clickable tiles switch the list view. */
-interface SummaryTile {
-  label: string;
-  value: number;
-  icon: Icon | null;
-  iconClass: string;
-  onClick: (() => void) | null;
-  selected: boolean;
-  /** Small hint rendered under the value, e.g. "View done →". */
-  hint: string | null;
 }
 
 function loadJson<T>(key: string, fallback: T): T {
@@ -238,11 +229,11 @@ function TaskRow({
       initial={{ opacity: 0, y: 16 }}
       animate={completing ? { opacity: 0, x: 8 } : { opacity: 1, x: 0, y: 0 }}
       transition={{
-        duration: completing ? 0.3 : 0.4,
+        duration: completing ? 0.22 : 0.4,
         ease: BASE_CURVE,
-        delay: completing ? 0 : Math.min(index * 0.04, 0.25),
+        delay: completing ? 0.09 : Math.min(index * 0.04, 0.25),
       }}
-      className="list-none"
+      className="list-none" data-completing={completing}
     >
       <TaskCard task={task} onOpen={onOpen} onToggleDone={onToggleDone} done={completing} showUrgency />
     </motion.li>
@@ -705,9 +696,43 @@ export function DashboardClient({ user, isDemo }: { user: SyncMeUser; isDemo: bo
     [gmailTasks, moodleTasks],
   );
 
+  /** Days holding two or more deadlines — rendered as amber conflict groups. */
+  const conflictMap = useMemo(() => {
+    const byDay = new Map<string, SyncTask[]>();
+    for (const t of allTasks) {
+      const day = dayKeyOf(t.dueDate);
+      if (!day) continue;
+      const bucket = byDay.get(day);
+      if (bucket) bucket.push(t);
+      else byDay.set(day, [t]);
+    }
+    const map = new Map<string, SyncTask[]>();
+    for (const [day, items] of byDay) if (items.length >= 2) map.set(day, items);
+    return map;
+  }, [allTasks]);
+
+  const [range, setRange] = useState<"today" | "week" | "conflicts" | null>(null);
+  const rangedTasks = useMemo(() => {
+    if (!range) return allTasks;
+    const end = addDaysKey(todayKey, 7);
+    return allTasks.filter((task) => {
+      const day = dayKeyOf(task.dueDate);
+      if (!day) return false;
+      if (range === "today") return day === todayKey;
+      if (range === "week") return day > todayKey && day <= end;
+      return conflictMap.has(day);
+    });
+  }, [range, allTasks, todayKey, conflictMap]);
+
+  function chooseRange(next: typeof range) {
+    setView("upcoming");
+    setFilter("All");
+    setRange(view === "upcoming" && next === range ? null : next);
+  }
+
   const filteredTasks = useMemo(
-    () => allTasks.filter((t) => taskMatchesFilter(t, filter)),
-    [allTasks, filter],
+    () => rangedTasks.filter((t) => taskMatchesFilter(t, filter)),
+    [rangedTasks, filter],
   );
 
   /** Tasks due today (post-filter) — rendered in the spotlight above the feed. */
@@ -719,7 +744,7 @@ export function DashboardClient({ user, isDemo }: { user: SyncMeUser; isDemo: bo
   /**
    * Strict day-by-day groups in ascending calendar order for the rest of the
    * schedule — no vague multi-day buckets. Today lives in the "Today"
-   * spotlight above the filter bar, so it is excluded here. Headers read
+   * spotlight above the dated list, so it is excluded here. Headers read
    * TOMORROW · Wed 25 Nov, then exact THU 26 NOV style headers. Past days
    * surface as OVERDUE · <date>; undated tasks sink into a trailing group.
    */
@@ -758,21 +783,6 @@ export function DashboardClient({ user, isDemo }: { user: SyncMeUser; isDemo: bo
     const nextGroup = dateGroups.find((g) => g.day !== null && g.day > todayKey);
     return nextGroup ? format(new Date(`${nextGroup.day}T12:00:00`), "EEE d MMM") : null;
   }, [dateGroups, todayKey]);
-
-  /** Days holding two or more deadlines — rendered as amber conflict groups. */
-  const conflictMap = useMemo(() => {
-    const byDay = new Map<string, SyncTask[]>();
-    for (const t of allTasks) {
-      const day = dayKeyOf(t.dueDate);
-      if (!day) continue;
-      const bucket = byDay.get(day);
-      if (bucket) bucket.push(t);
-      else byDay.set(day, [t]);
-    }
-    const map = new Map<string, SyncTask[]>();
-    for (const [day, items] of byDay) if (items.length >= 2) map.set(day, items);
-    return map;
-  }, [allTasks]);
 
   const nextConflict = useMemo(() => {
     const entries = [...conflictMap.entries()].sort(([a], [b]) => a.localeCompare(b));
@@ -818,53 +828,13 @@ export function DashboardClient({ user, isDemo }: { user: SyncMeUser; isDemo: bo
 
   const categoryCounts = useMemo(() => {
     const counts = new Map<string, number>();
-    for (const f of TASK_FILTERS) counts.set(f, allTasks.filter((t) => taskMatchesFilter(t, f)).length);
+    for (const f of TASK_FILTERS) counts.set(f, rangedTasks.filter((t) => taskMatchesFilter(t, f)).length);
     return counts;
-  }, [allTasks]);
+  }, [rangedTasks]);
 
   const showSkeletons = syncing && allTasks.length === 0 && view === "upcoming";
   const firstName = user.name.trim().split(/\s+/)[0] || "there";
   const weekTotal = dueTodayCount + next7Count;
-
-  /** Summary tiles — "Due today"/"Next 7 days" return to the schedule, "Done" opens the completed view. */
-  const summaryTiles: SummaryTile[] = [
-    {
-      label: "Due today",
-      value: dueTodayCount,
-      icon: null,
-      iconClass: "",
-      onClick: () => setView("upcoming"),
-      selected: false,
-      hint: null,
-    },
-    {
-      label: "Next 7 days",
-      value: next7Count,
-      icon: null,
-      iconClass: "",
-      onClick: () => setView("upcoming"),
-      selected: false,
-      hint: null,
-    },
-    {
-      label: "Conflicts",
-      value: conflictMap.size,
-      icon: WarningCircle,
-      iconClass: "text-status-warn",
-      onClick: null,
-      selected: false,
-      hint: null,
-    },
-    {
-      label: "Done this week",
-      value: doneThisWeek,
-      icon: CheckCircle,
-      iconClass: "text-cat-medical",
-      onClick: () => setView(view === "done" ? "upcoming" : "done"),
-      selected: view === "done",
-      hint: view === "done" ? "Viewing" : "View done →",
-    },
-  ];
 
   const FILTERS = TASK_FILTERS;
 
@@ -910,13 +880,14 @@ export function DashboardClient({ user, isDemo }: { user: SyncMeUser; isDemo: bo
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
+    <div className="planner flex min-h-screen flex-col bg-background text-foreground">
       {/* ── Floating dashboard navigation ──────────────────────────────────── */}
-      <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4">
-        <div className="glass-nav mx-auto flex w-fit items-center gap-2 rounded-2xl border border-border py-1.5 pl-3 pr-2 shadow-sm">
-          <Logo />
+      <header className="sticky top-0 z-50 border-b bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center gap-1 px-4 py-3 sm:gap-3 sm:px-6">
+          <Logo className="mr-auto" />
           <span aria-hidden="true" className="hidden h-5 w-px bg-border sm:block" />
           <span className="caption-3 hidden rounded-full bg-brand px-2.5 py-1 text-white sm:inline-flex">Dashboard</span>
+          {!isDemo && (
           <span
             suppressHydrationWarning
             className="caption-4 hidden min-[480px]:inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-ink-3"
@@ -924,12 +895,14 @@ export function DashboardClient({ user, isDemo }: { user: SyncMeUser; isDemo: bo
             <ArrowsClockwise className="h-3.5 w-3.5" aria-hidden="true" />
             {syncLabel}
           </span>
+          )}
           {isDemo && (
             <span className="caption-4 inline-flex items-center gap-1.5 rounded-full border border-border px-2 py-1 text-ink-3">
               <Flask className="h-3.5 w-3.5" aria-hidden="true" />
               Demo
             </span>
           )}
+          <ThemeToggle />
           <button
             type="button"
             onClick={() => setEmailsOpen(true)}
@@ -966,21 +939,16 @@ export function DashboardClient({ user, isDemo }: { user: SyncMeUser; isDemo: bo
         </div>
       </header>
 
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-28 sm:px-6 sm:pt-32">
+      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-5 sm:px-6 sm:pt-7">
         {/* ── Demo banner ──────────────────────────────────────────────────── */}
         {isDemo && (
-          <div className="mb-6 flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-alt px-4 py-3">
-            <Flask className="h-4 w-4 shrink-0 text-ink-3" aria-hidden="true" />
-            <p className="body-6 text-ink-3">
-              <span className="font-semibold text-ink">Demo sandbox.</span> Simulated Debrecen inbox. No Gmail
-              account is connected;{" "}
-              <a
-                href="/api/auth/google"
-                className="font-medium text-brand underline underline-offset-4 transition-colors duration-300 ease-base hover:text-brand-deep"
-              >
-                connect real Gmail
-              </a>{" "}
-              to run the live pipeline.
+          <div className="mb-4 flex items-center gap-2 rounded-2xl border border-border bg-alt px-4 py-3">
+            <Flask className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+            <p className="body-6 text-ink-2">
+              You’re viewing sample tasks.{" "}
+              <a href="/api/auth/google" className="font-semibold text-brand underline underline-offset-4">
+                Connect Gmail
+              </a>
             </p>
           </div>
         )}
@@ -1005,69 +973,75 @@ export function DashboardClient({ user, isDemo }: { user: SyncMeUser; isDemo: bo
         )}
 
         {/* ── Greeting ─────────────────────────────────────────────────────── */}
-        <header>
-          <h1 suppressHydrationWarning className="heading-5 text-ink">
+        <header className="welcome">
+          <h1 suppressHydrationWarning className="heading-3 text-ink">
             {greetingOf(new Date())}, {firstName}
           </h1>
-          <p suppressHydrationWarning className="body-3 mt-1 text-ink-3">
-            You have {weekTotal} task{weekTotal === 1 ? "" : "s"} due this week and {conflictMap.size} conflict
-            {conflictMap.size === 1 ? "" : "s"}.
+          <p suppressHydrationWarning className="mt-2 text-sm font-medium text-ink-2">
+            {weekTotal} task{weekTotal === 1 ? "" : "s"} from today through {format(new Date(addDaysKey(todayKey, 7) + "T12:00:00"), "MMM d")} · {conflictMap.size} busy day{conflictMap.size === 1 ? "" : "s"}
           </p>
         </header>
 
         {/* ── Summary tiles ────────────────────────────────────────────────── */}
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {summaryTiles.map((tile) => {
-            const interactive = tile.onClick !== null;
-            return (
-              <div
-                key={tile.label}
-                role={interactive ? "button" : undefined}
-                tabIndex={interactive ? 0 : undefined}
-                onClick={tile.onClick ?? undefined}
-                onKeyDown={
-                  interactive
-                    ? (e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          tile.onClick?.();
-                        }
-                      }
-                    : undefined
-                }
-                aria-pressed={interactive ? tile.selected : undefined}
-                className={cn(
-                  "rounded-2xl border bg-white p-4 text-left transition-[border-color,box-shadow] duration-200 ease-base",
-                  tile.selected
-                    ? "border-brand ring-2 ring-brand/20"
-                    : interactive
-                      ? "cursor-pointer border-border hover:border-brand hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                      : "border-border",
-                )}
-              >
-                <p className="caption-1 inline-flex items-center gap-1.5 text-ink-3">
-                  {tile.icon && <tile.icon className={cn("h-4 w-4", tile.iconClass)} aria-hidden="true" />}
-                  {tile.label}
-                </p>
-                <p suppressHydrationWarning className="mt-2 font-mono text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-                  {tile.value}
-                </p>
-                {tile.hint ? <p className="mt-1 text-xs font-medium leading-4 text-brand">{tile.hint}</p> : null}
-              </div>
-            );
-          })}
+        <div className="summary mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <Metric motif="clock" label="Due today" value={dueTodayCount} selected={view === "upcoming" && range === "today"} onClick={() => chooseRange("today")} />
+          <Metric motif="calendar" label="Next 7 days" value={next7Count} selected={view === "upcoming" && range === "week"} onClick={() => chooseRange("week")} />
+          <Metric motif="alert" label="Conflicts" value={conflictMap.size} selected={view === "upcoming" && range === "conflicts"} onClick={() => chooseRange("conflicts")} />
+          <Metric motif="seal" label="Done this week" value={doneThisWeek} selected={view === "done"} onClick={() => setView(view === "done" ? "upcoming" : "done")} />
         </div>
 
         {/* ── Main column + right rail ─────────────────────────────────────── */}
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-2">
             {view === "upcoming" ? (
               <>
+            {range && (
+              <button onClick={() => chooseRange(null)} className="text-sm font-semibold text-brand hover:underline">
+                ← All dates
+              </button>
+            )}
+            {/* ── Segmented pill filter bar ─────────────────────────────────── */}
+            <div
+              role="group"
+              aria-label="Filter tasks by category"
+              className="-mx-4 overflow-x-auto px-4 pb-1 scrollbar-slim sm:mx-0 sm:px-0 sm:pb-0"
+            >
+              <div className="source-tabs inline-flex flex-wrap items-center gap-1 rounded-xl border border-border bg-alt p-1">
+                {FILTERS.map((c) => {
+                  const selected = filter === c;
+                  const CatIcon = FILTER_ICONS[c];
+                  return (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setFilter(c)}
+                      aria-pressed={selected}
+                      className={cn(
+                        "inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-xs sm:px-3 sm:text-sm font-medium transition-colors duration-200 ease-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+                        selected ? "bg-brand text-white shadow-xs" : "text-ink-2 hover:text-ink",
+                      )}
+                    >
+                      {CatIcon && <CatIcon className="h-3.5 w-3.5" aria-hidden="true" />}
+                      {c}
+                      <span
+                        className={cn(
+                          "rounded-full px-1.5 py-0.5 text-xs leading-4",
+                          selected ? "bg-alt text-ink-3" : "bg-line text-ink-2",
+                        )}
+                      >
+                        {categoryCounts.get(c) ?? 0}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* ── Today spotlight: exactly what has to happen right now ────── */}
             {todayTasks.length > 0 ? (
               <section
                 aria-label="Tasks due today"
-                className="rounded-2xl border border-brand/40 bg-white p-4 shadow-[0_12px_32px_-20px_rgba(37,99,235,0.45)] sm:p-5"
+                className="today-panel"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-baseline gap-2">
@@ -1082,7 +1056,7 @@ export function DashboardClient({ user, isDemo }: { user: SyncMeUser; isDemo: bo
                 </div>
                 <ul className="mt-3 space-y-2">{renderDayItems(todayKey, todayTasks)}</ul>
               </section>
-            ) : allTasks.length > 0 ? (
+            ) : !range && filteredTasks.length > 0 ? (
               <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-white px-4 py-3">
                 <CheckCircle className="h-4 w-4 shrink-0 text-cat-medical" aria-hidden="true" />
                 <p className="body-6 text-ink-3">
@@ -1091,43 +1065,6 @@ export function DashboardClient({ user, isDemo }: { user: SyncMeUser; isDemo: bo
                 </p>
               </div>
             ) : null}
-
-            {/* ── Segmented pill filter bar ─────────────────────────────────── */}
-            <div
-              role="group"
-              aria-label="Filter tasks by category"
-              className="-mx-4 overflow-x-auto px-4 pb-1 scrollbar-slim sm:mx-0 sm:px-0 sm:pb-0"
-            >
-              <div className="inline-flex max-w-full items-center gap-1 rounded-xl border border-border bg-alt p-1">
-                {FILTERS.map((c) => {
-                  const selected = filter === c;
-                  const CatIcon = FILTER_ICONS[c];
-                  return (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() => setFilter(c)}
-                      aria-pressed={selected}
-                      className={cn(
-                        "inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors duration-200 ease-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
-                        selected ? "bg-white text-ink shadow-xs ring-1 ring-line" : "text-ink-2 hover:text-ink",
-                      )}
-                    >
-                      {CatIcon && <CatIcon className="h-3.5 w-3.5" aria-hidden="true" />}
-                      {c}
-                      <span
-                        className={cn(
-                          "rounded-full px-1.5 py-0.5 text-xs leading-4",
-                          selected ? "bg-alt text-ink-3" : "bg-[#E2E8F0] text-ink-2",
-                        )}
-                      >
-                        {categoryCounts.get(c) ?? 0}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
 
             {/* ── Date groups ──────────────────────────────────────────────── */}
             <section aria-label="Tasks by date">
@@ -1146,7 +1083,7 @@ export function DashboardClient({ user, isDemo }: { user: SyncMeUser; isDemo: bo
                     <CheckCircle className="h-6 w-6" />
                   </span>
                   <h2 className="title-1 text-ink">
-                    {filter === "All" ? "Nothing due this week" : `No ${filter} tasks`}
+                    {filter === "All" ? "No matching deadlines" : `No ${filter} tasks`}
                   </h2>
                   <p className="body-3 max-w-sm text-ink-3">
                     {filter === "All"
@@ -1239,7 +1176,7 @@ export function DashboardClient({ user, isDemo }: { user: SyncMeUser; isDemo: bo
             {/* Moodle calendar card — the pen jumps straight to the link editor */}
             <div className="rounded-2xl border border-border bg-white p-5">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="title-2 text-ink">Moodle calendar</h2>
+                <h2 className="rail-title"><CalendarPlus size={19} aria-hidden="true"/>Moodle calendar</h2>
                 <div className="flex items-center gap-1">
                   {moodleConnected && (
                     <button
@@ -1264,7 +1201,7 @@ export function DashboardClient({ user, isDemo }: { user: SyncMeUser; isDemo: bo
                 </div>
               </div>
               <p className="body-6 mt-2 text-ink-3">
-                Paste your private elearning.unideb.hu calendar feed once — it follows your Google account.
+                Add your private Moodle calendar link to see coursework alongside email deadlines.
               </p>
               <div className="mt-4 space-y-2">
                 <Input
@@ -1314,9 +1251,9 @@ export function DashboardClient({ user, isDemo }: { user: SyncMeUser; isDemo: bo
 
             {/* Conflict summary card */}
             <div className="rounded-2xl border border-border bg-white p-5">
-              <h2 className="title-2 text-ink">Conflict radar</h2>
+              <h2 className="rail-title"><Radar size={19} aria-hidden="true"/>Conflict radar</h2>
               {nextConflict ? (
-                <div className="mt-3 rounded-xl border border-status-warn-border bg-status-warn-bg p-4">
+                <div className="radar-list">
                   <p className="caption-3 inline-flex items-center gap-2 text-status-warn">
                     <WarningCircle className="h-4 w-4" aria-hidden="true" />
                     Schedule conflict
@@ -1326,8 +1263,8 @@ export function DashboardClient({ user, isDemo }: { user: SyncMeUser; isDemo: bo
                   </p>
                   <ul className="mt-2 space-y-1">
                     {nextConflict[1].map((t) => (
-                      <li key={t.id} className="caption-4 truncate text-ink-2">
-                        {t.title}
+                      <li key={t.id}>
+                        <button className="conflict-link" onClick={() => setDrawerTask(t)}>{t.title}</button>
                       </li>
                     ))}
                   </ul>
@@ -1339,7 +1276,7 @@ export function DashboardClient({ user, isDemo }: { user: SyncMeUser; isDemo: bo
 
             {/* Sync status card */}
             <div className="rounded-2xl border border-border bg-white p-5">
-              <h2 className="title-2 text-ink">Sync status</h2>
+              <h2 className="rail-title"><RefreshCw size={19} aria-hidden="true"/>Sync status</h2>
               <dl className="mt-3 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <dt className="caption-1 text-ink-3">Gmail</dt>
