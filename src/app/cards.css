@@ -181,11 +181,11 @@
   padding: 9px 12px;
   border-left: 3px solid var(--color-status-warn-border);
 }
-.clash > div:last-child {
+.clash > ul {
   display: grid;
   gap: 12px;
 }
-.clash > div:last-child > li {
+.clash > ul > li {
   margin: 0;
 }
 .agenda-row {
@@ -211,17 +211,7 @@
   font-size: 13px;
 }
 .due-meta {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 7px;
-  justify-items: end;
-}
-.due-meta > svg {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-}
-.due-meta > span {
-  grid-column: 1;
+  display: flex;
 }
 .agenda-row > button:hover span {
   background: var(--color-brand);
@@ -366,5 +356,124 @@
     100% {
       scale: 1;
     }
+  }
+}
+.source-tabs button {
+  position: relative;
+  isolation: isolate;
+}
+.active-source {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #6938c7;
+  border-radius: inherit;
+  box-shadow: 0 2px 6px #40207324;
+}
+@media (min-width: 640px) {
+  .planner .agenda-row {
+    --source-color: #9656d7;
+    border-radius: 15px;
+    background: var(--card);
+    box-shadow: 0 2px 5px #34114e06;
+    padding: 16px 19px;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .agenda-row[data-source="Moodle"] {
+    --source-color: #e68749;
+  }
+  .agenda-row[data-source="Gmail"] {
+    --source-color: #dc609f;
+  }
+  .agenda-row > button:first-child {
+    margin-top: -11px;
+  }
+  .agenda-row .task-head h3 {
+    font-size: 16px;
+    line-height: 1.4;
+    letter-spacing: -0.03em;
+  }
+  .task-copy p {
+    line-height: 1.5;
+    margin: 4px 0 0;
+    color: var(--color-ink-2);
+  }
+  .task-meta {
+    margin-top: 11px;
+    gap: 12px;
+    color: var(--color-ink-3);
+  }
+  .task-source {
+    font-size: 12px;
+    font-weight: 650;
+    gap: 6px;
+    color: var(--color-ink-2);
+    border-right: 1px solid var(--border);
+    padding-right: 12px;
+  }
+  .task-source svg {
+    color: var(--source-color);
+    stroke: currentColor;
+    stroke-width: 6;
+  }
+  .task-meta .font-mono {
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+  .task-meta .text-mono-ink {
+    color: inherit;
+  }
+  .due-meta {
+    align-self: stretch;
+    max-width: 23%;
+    align-items: flex-start;
+  }
+  .due-meta > span {
+    background: transparent;
+    padding: 3px 0;
+    font-weight: 600;
+  }
+  .due-meta > svg {
+    align-self: center;
+  }
+  .planner .clash > div:first-child {
+    padding: 2px 0 3px;
+    background: none;
+    border: 0;
+  }
+  .clash > ul {
+    gap: 10px;
+  }
+  .planner .agenda-row:is(:hover, :focus-within) {
+    border-color: color-mix(in srgb, var(--source-color) 45%, var(--border));
+    box-shadow:
+      inset 3px 0 var(--source-color),
+      0 6px 18px -8px #562b8029;
+  }
+  .planner .agenda-row:is(:hover, :focus-within) .due-meta > svg {
+    color: var(--color-brand);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .agenda-row .task-source svg {
+    transition: transform 0.35s cubic-bezier(0.2, 1.8, 0.4, 1);
+  }
+  .agenda-row:is(:hover, :focus-within) .task-source svg {
+    transform: scale(1.2) rotate(-10deg);
+  }
+  .source-tabs button:active {
+    scale: 0.96;
+  }
+  .agenda-row > button:first-child span {
+    transition:
+      scale 0.3s cubic-bezier(0.2, 1.8, 0.4, 1),
+      background-color 0.2s;
+  }
+  .agenda-row > button:first-child:hover span {
+    scale: 1.18;
+  }
+  .agenda-row > button:first-child:active span {
+    scale: 0.85;
   }
 }

@@ -6,6 +6,7 @@ import {
   CaretRight,
   Check,
   CheckCircle,
+  Clock,
   EnvelopeSimple,
   GraduationCap,
   WarningCircle,
@@ -14,7 +15,6 @@ import type { Icon } from "@phosphor-icons/react";
 import { normalizeDueDate } from "@/lib/dates";
 import {
   CATEGORY_UI,
-  SOURCE_CHIP,
   URGENCY_PILL,
   displayCategoryLabel,
   type SyncTask,
@@ -30,7 +30,7 @@ export const CATEGORY_ICONS: Record<TaskCategory, Icon> = {
   Immigration: EnvelopeSimple,
 };
 
-/** Due date and time in Geist Mono, e.g. "Wed 26 Nov, 10:00". */
+/** Due date and time, e.g. "Wed 26 Nov, 10:00". */
 export function formatTaskDue(dueDate: string): string {
   const normalized = normalizeDueDate(dueDate);
   if (normalized === "unknown") return "No date detected";
@@ -51,16 +51,7 @@ export interface TaskCardProps {
   showUrgency?: boolean;
 }
 
-/**
- * The compact task row: a clean white surface with a hairline border, a 20px
- * circular checkbox (44px touch target) and a 28px category icon badge on the
- * left, a full readable two line title plus a two line action summary and an
- * inline category chip in the flexible center, and a metadata column (mono due
- * date, urgency pill, caret) on the right. Below 640px the date/time and the
- * urgency pill stack cleanly under the action line instead of squeezing the
- * text. No priority badges — rows stay calm; the only tint lives on the small
- * pills.
- */
+/** On wider screens, keep source and deadline together below the task. */
 export function TaskCard({ task, onOpen, onToggleDone, done = false, showUrgency = false }: TaskCardProps) {
   const cat = CATEGORY_UI[task.category];
   const CatIcon = CATEGORY_ICONS[task.category];
@@ -75,7 +66,7 @@ export function TaskCard({ task, onOpen, onToggleDone, done = false, showUrgency
 
   const interactive = Boolean(onOpen);
 
-  /** Geist Mono due date & time — red tint once the moment has passed. */
+  /** Due date and time — red tint once the moment has passed. */
   const dueChip = (
     <span
       suppressHydrationWarning
@@ -118,6 +109,7 @@ export function TaskCard({ task, onOpen, onToggleDone, done = false, showUrgency
           : undefined
       }
       aria-label={interactive ? `Open source for ${task.title}` : undefined}
+      data-source={displayCategoryLabel(task.category)}
       className={cn(
         "agenda-row group/row relative flex w-full items-center gap-3 rounded-xl border border-border bg-white px-4 py-3 text-left",
         "transition-[background-color,border-color,box-shadow] duration-200 ease-base",
@@ -156,45 +148,31 @@ export function TaskCard({ task, onOpen, onToggleDone, done = false, showUrgency
         </button>
       ) : null}
 
-      {/* 28px category icon badge in the slate inset */}
-      <span
-        aria-hidden="true"
-        className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-alt", cat.icon)}
-      >
-        <CatIcon className="h-4 w-4" />
-      </span>
 
-      {/* Full readable title (up to two lines) + action summary + inline category chip */}
-      <div className="min-w-0 flex-1">
-        <div className="flex items-start justify-between gap-2">
+      <div className="task-copy min-w-0 flex-1">
+        <div className="task-head flex items-start justify-between gap-2">
           <h3 className="line-clamp-2 min-w-0 text-sm font-semibold leading-snug text-ink">{task.title}</h3>
-          <span className="mt-0.5 flex shrink-0 items-center gap-1.5">
+          <span className="mt-0.5 flex shrink-0 items-center gap-1.5 sm:hidden">
             <span className={cn("rounded-full px-2 py-0.5 text-xs leading-4", cat.chip)}>{catLabel}</span>
-            {task.source && task.source !== catLabel ? (
-              <span
-                className={cn(
-                  "hidden shrink-0 rounded-full px-2 py-0.5 text-xs leading-4 sm:inline",
-                  SOURCE_CHIP,
-                )}
-              >
-                {task.source}
-              </span>
-            ) : null}
           </span>
         </div>
         <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-2">{task.actionSummary}</p>
 
-        {/* Mobile: the exact date/time and urgency stack cleanly under the action line */}
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 sm:hidden">
-          {dueChip}
-          {urgencyChip}
+        <div className="task-meta mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className={cn("task-source hidden items-center gap-1 sm:inline-flex",cat.icon)}>
+            <CatIcon size={16} aria-hidden="true" />
+            {catLabel}
+            {task.source && task.source !== catLabel && <span>· {task.source}</span>}
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Clock className="hidden sm:block" size={15} aria-hidden="true" />
+            {dueChip}
+          </span>
+          {urgencyChip && <span className="sm:hidden">{urgencyChip}</span>}
         </div>
       </div>
-
-      {/* Desktop metadata column: urgency, mono date, caret */}
       <div className="due-meta hidden shrink-0 items-center gap-3 sm:flex">
         {urgencyChip}
-        {dueChip}
         <CaretRight
           aria-hidden="true"
           className="hidden h-4 w-4 shrink-0 text-ink-4 transition-transform duration-200 ease-base group-hover/row:translate-x-0.5 sm:block"
@@ -242,6 +220,7 @@ export function DoneTaskRow({ task, doneAtLabel, onRestore, onOpen }: DoneTaskRo
           : undefined
       }
       aria-label={interactive ? `Open source for ${task.title}` : undefined}
+      data-source={displayCategoryLabel(task.category)}
       className={cn(
         "agenda-row group/row relative flex w-full items-center gap-3 rounded-xl border border-border bg-white px-4 py-3 text-left",
         "transition-[background-color,border-color,box-shadow] duration-200 ease-base",
@@ -273,7 +252,7 @@ export function DoneTaskRow({ task, doneAtLabel, onRestore, onOpen }: DoneTaskRo
         </span>
       )}
 
-      {/* 28px category icon badge in the slate inset */}
+      {/* Category icon */}
       <span
         aria-hidden="true"
         className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-alt", cat.icon)}
@@ -320,7 +299,7 @@ export function ConflictGroup({
   children: React.ReactNode;
 }) {
   return (
-    <div
+    <li
       role="group"
       aria-label={`Schedule conflict: ${count} deadlines overlap on ${dateLabel}`}
       className="clash"
@@ -332,7 +311,7 @@ export function ConflictGroup({
           {count} deadline{count === 1 ? "" : "s"} overlap on this day
         </span>
       </div>
-      <div className="space-y-1.5">{children}</div>
-    </div>
+      <ul className="space-y-1.5">{children}</ul>
+    </li>
   );
 }

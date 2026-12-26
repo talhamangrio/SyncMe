@@ -226,12 +226,13 @@ function TaskRow({
   return (
     <motion.li
       layout
-      initial={{ opacity: 0, y: 16 }}
-      animate={completing ? { opacity: 0, x: 8 } : { opacity: 1, x: 0, y: 0 }}
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={completing ? { opacity: 0, x: 12, y: 0 } : { opacity: 1, x: 0, y: 0 }}
+      viewport={{ once: true, margin: "0px 0px 24px 0px" }}
       transition={{
         duration: completing ? 0.22 : 0.4,
         ease: BASE_CURVE,
-        delay: completing ? 0.09 : Math.min(index * 0.04, 0.25),
+        delay: completing ? 0.09 : Math.min(index * 0.09, 0.3),
       }}
       className="list-none" data-completing={completing}
     >
@@ -859,7 +860,7 @@ export function DashboardClient({ user, isDemo }: { user: SyncMeUser; isDemo: bo
   const renderDayItems = (day: string | null, items: SyncTask[]): React.ReactNode => {
     const rows = items.map((t, j) => (
       <TaskRow
-        key={t.id}
+        key={`${range}-${filter}-${t.id}`}
         task={t}
         index={j}
         completing={completingIds.has(t.id)}
@@ -1018,9 +1019,10 @@ export function DashboardClient({ user, isDemo }: { user: SyncMeUser; isDemo: bo
                       aria-pressed={selected}
                       className={cn(
                         "inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-xs sm:px-3 sm:text-sm font-medium transition-colors duration-200 ease-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
-                        selected ? "bg-brand text-white shadow-xs" : "text-ink-2 hover:text-ink",
+                        selected ? "text-white" : "text-ink-2 hover:text-ink",
                       )}
                     >
+                      {selected && <motion.i aria-hidden="true" className="active-source" layoutId="source-tab" transition={{ type: "spring", stiffness: 430, damping: 32 }} />}
                       {CatIcon && <CatIcon className="h-3.5 w-3.5" aria-hidden="true" />}
                       {c}
                       <span
@@ -1148,7 +1150,7 @@ export function DashboardClient({ user, isDemo }: { user: SyncMeUser; isDemo: bo
                       <motion.li
                         key={entry.task.id}
                         layout
-                        initial={{ opacity: 0, y: 16 }}
+                        initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, x: 0, y: 0 }}
                         transition={{
                           duration: 0.4,

@@ -11,6 +11,11 @@ export function Hero({
 }) {
   return (
     <section className="campus">
+      <div aria-hidden="true" className="blossoms">
+        {Array.from({ length: 12 }, (_, i) => (
+          <i key={i} />
+        ))}
+      </div>
       <div className="sky">
         {authBanner && (
           <p
@@ -24,7 +29,7 @@ export function Hero({
           <GraduationCap size={19} /> Built for University of Debrecen students
         </div>
         <h1>
-          Your student life,
+          <span>Your student life,</span>
           <br />
           <em>in sync.</em>
           <svg className="spark" viewBox="0 0 74 75" aria-hidden="true">
