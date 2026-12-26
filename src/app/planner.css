@@ -347,7 +347,7 @@ section[aria-label="Get started"] {
 }
 /* Keep the full lower edge of the artwork in view. The cupola starts
    489px above the bottom of the 1860px-wide illustration. */
-@media (min-width: 721px) {
+@media (min-width: 721px) and (max-width: 959px) {
   .mast {
     height: clamp(60px, 9svh, 94px);
   }
@@ -377,68 +377,118 @@ section[aria-label="Get started"] {
     min-height: clamp(44px, 6.3svh, 56px);
   }
 }
-/* Keep the original two lines and grouped controls on shallow screens.
-   Scale the central campus uniformly, extending only the tree-lined sides. */
-@media (min-width: 721px) and (min-aspect-ratio: 17/10) {
+/* On laptops, let the copy and the illustration share the width. */
+@media (min-width: 960px) {
   .mast {
-    height: clamp(54px, 10svh, 90px);
+    height: clamp(78px, 10svh, 104px);
   }
-  .login {
-    padding: 8px 18px;
+  .mast,
+  .sky {
+    width: min(88%, 1390px);
   }
   .campus {
-    --art-height: min(45.484vw, 72svh);
-    --art-width: calc(var(--art-height) * 2.19858);
-    padding: clamp(58px, 11svh, 110px) 0 calc(var(--art-height) * 0.58 + 10px);
+    --gutter: max(6%, (100% - 1390px) / 2);
+    display: flex;
+    min-height: clamp(600px, 94svh, 940px);
+    padding: clamp(120px, 16svh, 164px) 0 clamp(80px, 11svh, 132px);
+  }
+  html:not(.dark) .campus {
+    background: linear-gradient(115deg, #fcfaff 8%, #f4edff 57%, #f8e6f4);
   }
   .campus::before {
-    background: none;
+    inset: clamp(110px, 14svh, 145px) var(--gutter) clamp(56px, 8svh, 92px) auto;
+    height: auto;
+    width: min(38vw, 600px);
+    border-radius: 50% 50% 26px 26px / min(19vw, 300px) min(19vw, 300px) 26px
+      26px;
+    background-position: 50% 100%;
+    mask-image: none;
+    box-shadow:
+      0 0 0 7px color-mix(in srgb, var(--card) 66%, transparent),
+      0 0 0 8px #ad80d33b,
+      0 20px 60px -28px #562b8044;
   }
-  .panorama {
-    display: flex;
-    position: absolute;
-    inset: auto 0 0;
-    height: var(--art-height);
-    z-index: -1;
-    mask-image: linear-gradient(transparent, #000 38%);
-  }
-  .panorama::before,
-  .panorama::after,
-  .panorama i {
-    content: "";
-    flex: 1;
-    background: url(/campus.webp) left bottom / 454.545% 100% no-repeat;
-  }
-  .panorama::after {
-    background-position: right bottom;
-  }
-  .panorama i {
-    flex: 0 0 calc(var(--art-width) * 0.56);
-    background-position: center bottom;
-    background-size: 178.57143% 100%;
-  }
-  .dark .panorama {
-    filter: brightness(0.62) saturate(0.85) hue-rotate(-14deg);
-  }
-  .school {
-    font-size: clamp(11px, 1.8svh, 13px);
-    padding: 3px 12px;
+  .sky {
+    text-align: left;
   }
   .sky h1 {
-    font-size: clamp(44px, 9svh, 100px);
-    margin-top: 1.55svh;
+    font-size: clamp(50px, 5.92vw, 94px);
+    font-weight: 740;
+    letter-spacing: -0.052em;
+    margin: 24px 0 0;
+    line-height: 1.09;
+  }
+  .sky em {
+    font-size: 1.26em;
+    line-height: 1.03;
+  }
+  .sky .school {
+    background: none;
+    border: 0;
+    color: var(--primary);
+    font-weight: 650;
+    padding: 0;
+    font-size: 14px;
+  }
+  .sky .spark {
+    display: none;
+  }
+  .sky .flight {
+    width: 23%;
+    right: 23%;
+    top: 59%;
   }
   .intro {
-    font-size: clamp(14px, 2.4svh, 19px);
-    margin-top: 1.6svh;
+    margin: 26px 0 0;
+    max-width: min(40vw, 515px);
+    font-size: clamp(17px, 1.35vw, 20px);
+    line-height: 1.62;
+    text-wrap: pretty;
+    font-weight: 450;
   }
   .actions {
-    margin-top: 2.1svh;
+    justify-content: flex-start;
+    margin-top: 34px;
+  }
+  .sky [role="alert"] {
+    margin-left: 0;
+    max-width: min(44vw, 620px);
+  }
+  .campus .blossoms {
+    left: 52%;
+  }
+  .campus .blossoms i:nth-child(odd) {
+    display: none;
+  }
+}
+@media (min-width: 960px) and (max-height: 680px) {
+  .campus {
+    min-height: 100svh;
+    padding: 102px 0 52px;
+  }
+  .campus::before {
+    top: 96px;
+    bottom: 40px;
+  }
+  .sky h1 {
+    margin-top: 16px;
+    font-size: clamp(54px, min(5.85vw, 12svh), 80px);
+  }
+  .intro {
+    margin-top: 18px;
+    font-size: 17px;
+  }
+  .actions {
+    margin-top: 26px;
   }
   .actions a {
-    min-height: clamp(42px, 7svh, 55px);
-    font-size: clamp(13px, 2.15svh, 16px);
-    padding: 0 20px;
+    min-height: 52px;
+  }
+}
+@media (min-width: 960px) and (max-width: 1070px) {
+  .actions a {
+    padding: 0 18px;
+    font-size: 14px;
   }
 }
 .blossoms {
