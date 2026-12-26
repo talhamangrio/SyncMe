@@ -377,69 +377,68 @@ section[aria-label="Get started"] {
     min-height: clamp(44px, 6.3svh, 56px);
   }
 }
-/* Wide browser windows have less vertical room after browser chrome. */
-@media (min-width: 721px) and (min-aspect-ratio: 37/20) {
-  .campus {
-    padding-top: clamp(60px, 10.5svh, 110px);
-  }
-  .sky h1 {
-    font-size: min(6vw, 10svh);
-    line-height: 1.1;
-  }
-  .sky h1 br {
-    display: none;
-  }
-  .sky h1 em {
-    margin-left: 0.17em;
-  }
-  .spark {
-    width: 6%;
-    left: -10%;
-    top: 12%;
-  }
-  .flight {
-    width: 14%;
-    right: -17%;
-    top: 0;
-  }
-  .intro {
-    max-width: 39em;
-  }
-}
-@media (min-width: 721px) and (min-aspect-ratio: 2/1) {
+/* Keep the original two lines and grouped controls on shallow screens.
+   Scale the central campus uniformly, extending only the tree-lined sides. */
+@media (min-width: 721px) and (min-aspect-ratio: 17/10) {
   .mast {
-    height: clamp(54px, 10.5svh, 84px);
+    height: clamp(54px, 10svh, 90px);
   }
   .login {
     padding: 8px 18px;
   }
+  .campus {
+    --art-height: min(45.484vw, 72svh);
+    --art-width: calc(var(--art-height) * 2.19858);
+    padding: clamp(58px, 11svh, 110px) 0 calc(var(--art-height) * 0.58 + 10px);
+  }
+  .campus::before {
+    background: none;
+  }
+  .panorama {
+    display: flex;
+    position: absolute;
+    inset: auto 0 0;
+    height: var(--art-height);
+    z-index: -1;
+    mask-image: linear-gradient(transparent, #000 38%);
+  }
+  .panorama::before,
+  .panorama::after,
+  .panorama i {
+    content: "";
+    flex: 1;
+    background: url(/campus.webp) left bottom / 454.545% 100% no-repeat;
+  }
+  .panorama::after {
+    background-position: right bottom;
+  }
+  .panorama i {
+    flex: 0 0 calc(var(--art-width) * 0.56);
+    background-position: center bottom;
+    background-size: 178.57143% 100%;
+  }
+  .dark .panorama {
+    filter: brightness(0.62) saturate(0.85) hue-rotate(-14deg);
+  }
   .school {
-    display: none;
+    font-size: clamp(11px, 1.8svh, 13px);
+    padding: 3px 12px;
   }
   .sky h1 {
-    margin-top: 0;
+    font-size: clamp(44px, 9svh, 100px);
+    margin-top: 1.55svh;
   }
   .intro {
-    font-size: clamp(14px, 2.55svh, 18px);
-    max-width: 41em;
-    margin-top: 1svh;
+    font-size: clamp(14px, 2.4svh, 19px);
+    margin-top: 1.6svh;
   }
   .actions {
-    margin-top: 2.5svh;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10vw;
+    margin-top: 2.1svh;
   }
   .actions a {
-    width: fit-content;
+    min-height: clamp(42px, 7svh, 55px);
+    font-size: clamp(13px, 2.15svh, 16px);
     padding: 0 20px;
-    font-size: 14px;
-  }
-  .actions a:first-child {
-    justify-self: end;
-  }
-  .campus {
-    padding-bottom: calc(var(--art-height) * 0.58 - 48px);
   }
 }
 .blossoms {

@@ -11,6 +11,9 @@ export function Hero({
 }) {
   return (
     <section className="campus">
+      <div aria-hidden="true" className="panorama hidden">
+        <i />
+      </div>
       <div aria-hidden="true" className="blossoms">
         {Array.from({ length: 12 }, (_, i) => (
           <i key={i} />
